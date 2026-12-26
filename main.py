@@ -162,6 +162,22 @@ ScreenManager:
             font_size: 18
             size_hint_y: None
             height: 20
+        BoxLayout:
+            size_hint_y: None
+            height: 150
+            spacing: 12
+            Button:
+                text: "+ Live Entry"
+                font_size: 24
+                background_color: 0.05, 0.72, 0.38, 1
+                color: 1, 1, 1, 1
+                on_release: app.go_tab("live")
+            Button:
+                text: "Analytics"
+                font_size: 24
+                background_color: 0.45, 0.16, 0.85, 1
+                color: 1, 1, 1, 1
+                on_release: app.go_tab("analytics")
         ScrollView:
             BoxLayout:
                 id: transaction_list
