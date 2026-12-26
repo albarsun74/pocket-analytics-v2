@@ -108,6 +108,22 @@ class CalendarPopup(Popup):
     def pick(self, d):
         self.dismiss()
         self.on_pick(d.strftime("%Y-%m-%d"))
+
+from kivy.properties import ListProperty
+from kivy.factory import Factory
+class RoundedButton(Button):
+    bg = ListProperty([0.08,0.22,0.65,1])
+    def __init__(self,**kw):
+        super().__init__(**kw)
+        self.background_normal=""; self.background_down=""; self.background_color=(0,0,0,0)
+        self.bind(pos=self._draw,size=self._draw,bg=self._draw)
+    def _draw(self,*a):
+        from kivy.graphics import Color, RoundedRectangle
+        self.canvas.before.clear()
+        with self.canvas.before:
+            Color(*self.bg)
+            RoundedRectangle(pos=self.pos,size=self.size,radius=[18])
+Factory.register("RoundedButton",cls=RoundedButton)
 KV = """
 <Label>:
     color: 1, 1, 1, 1
@@ -131,58 +147,115 @@ ScreenManager:
     name: "dashboard"
     BoxLayout:
         orientation: "vertical"
-        padding: 10
-        spacing: 8
-        Label:
-            text: "Pocket Analytics"
-            font_size: 30
-            bold: True
+        padding: 12
+        spacing: 10
+        BoxLayout:
             size_hint_y: None
-            height: 40
-        Label:
-            text: "Your Money. Your Rules."
+            height: 44
+            Label:
+                text: "[b]Pocket Analytics[/b]"
+                markup: True
+                font_size: 22
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+            Label:
+                text: "Your Money. Your Rules."
+                font_size: 12
+                halign: "right"
+                valign: "middle"
+                text_size: self.size
+        RoundedButton:
+            id: budget_home
+            markup: True
+            halign: "left"
+            valign: "middle"
+            text_size: self.width-24, None
+            font_size: 16
+            bg: 0.04, 0.14, 0.38, 1
+            size_hint_y: None
+            height: 104
+            text: "This Month Budget\n[b][size=28]$0[/size][/b]   Health Score --\nSet budget in Analytics"
+            on_release: app.go_tab("analytics")
+        BoxLayout:
+            size_hint_y: None
+            height: 150
+            spacing: 10
+            RoundedButton:
+                markup: True
+                halign: "left"
+                valign: "middle"
+                text_size: self.width-24, None
+                font_size: 15
+                bg: 0.05, 0.72, 0.38, 1
+                text: "[size=30][b]+[/b][/size]\n[b][size=20]Live Entry[/size][/b]\nMoney actually spent\n\n+ Add Expense"
+                on_release: app.go_tab("live")
+            RoundedButton:
+                markup: True
+                halign: "left"
+                valign: "middle"
+                text_size: self.width-24, None
+                font_size: 15
+                bg: 0.45, 0.16, 0.85, 1
+                text: "[size=24][b]|||[/b][/size]\n[b][size=20]Analytics[/size][/b]\nMonthly budget\n& insights"
+                on_release: app.go_tab("analytics")
+        RoundedButton:
+            markup: True
+            halign: "left"
+            text_size: self.width-24, None
             font_size: 15
+            color: 0.08, 0.10, 0.20, 1
+            bg: 1, 1, 1, 1
             size_hint_y: None
-            height: 22
-        Label:
-            text: "Jot It. Check It. Keep Every Dollar."
-            font_size: 13
+            height: 58
+            text: "[b]Quick Notes[/b]                         >\n[size=12]Shopping reminders[/size]"
+            on_release: app.go_tab("quicknotes")
+        RoundedButton:
+            markup: True
+            halign: "left"
+            text_size: self.width-24, None
+            font_size: 15
+            color: 0.08, 0.10, 0.20, 1
+            bg: 1, 1, 1, 1
             size_hint_y: None
-            height: 20
-            text_size: self.width, None
+            height: 58
+            text: "[b]Refund / Settlement Check[/b]      >\n[size=12]Track what's owed[/size]"
+            on_release: app.show_refund_list()
+        BoxLayout:
+            size_hint_y: None
+            height: 58
+            spacing: 8
+            RoundedButton:
+                markup: True
+                halign: "left"
+                text_size: self.width-20, None
+                font_size: 15
+                color: 0.08, 0.10, 0.20, 1
+                bg: 1, 1, 1, 1
+                text: "[b]Import / Export CSV[/b]"
+                on_release: app.show_more()
+            RoundedButton:
+                text: "Export"
+                font_size: 14
+                bg: 0.05, 0.45, 0.95, 1
+                size_hint_x: None
+                width: 82
+                on_release: app.export_csv()
+            RoundedButton:
+                text: "Import"
+                font_size: 14
+                color: 0.08, 0.10, 0.20, 1
+                bg: 0.92, 0.94, 0.98, 1
+                size_hint_x: None
+                width: 82
+                on_release: app.open_file_manager()
         Label:
             id: monthly_expense
             text: "Total Spent (Live): $0"
-            font_size: 20
+            font_size: 16
             bold: True
             size_hint_y: None
-            height: 34
-        BoxLayout:
-            size_hint_y: None
-            height: 56
-            spacing: 8
-            Button:
-                text: "+ Live Entry"
-                background_color: 0.05, 0.62, 0.38, 1
-                font_size: 17
-                on_release: app.open_add_live()
-            Button:
-                text: "Quick Notes"
-                background_color: 0.05, 0.12, 0.38, 1
-                font_size: 17
-                on_release: app.root.current = "quicknotes"
-            Button:
-                text: "Analytics"
-                background_color: 0.42, 0.16, 0.58, 1
-                font_size: 17
-                on_release:
-                    app.load_analytics()
-                    app.root.current = "analytics"
-        Label:
-            text: "Live Recording - money actually spent. Grouped by date."
-            font_size: 13
-            size_hint_y: None
-            height: 20
+            height: 26
         ScrollView:
             BoxLayout:
                 id: transaction_list
@@ -190,22 +263,6 @@ ScreenManager:
                 size_hint_y: None
                 height: self.minimum_height
                 spacing: 6
-        BoxLayout:
-            size_hint_y: None
-            height: 50
-            spacing: 8
-            Button:
-                text: "Import CSV"
-                font_size: 16
-                on_release: app.open_file_manager()
-            Button:
-                text: "Export CSV"
-                font_size: 16
-                on_release: app.export_csv()
-            Button:
-                text: "Refund List"
-                font_size: 16
-                on_release: app.show_refund_list()
 <AddLiveScreen>:
     name: "addlive"
     ScrollView:
@@ -584,6 +641,16 @@ class TransactionTracker(App):
         try:
             from kivy.graphics import Color, Rectangle
             from kivy.uix.label import Label as _Lbl
+            # Exact flyer background image if bg.png uploaded beside main.py
+            if os.path.exists("bg.png"):
+                from kivy.core.image import Image as CoreImage
+                tex = CoreImage("bg.png").texture
+                for scr in list(root.screens):
+                    with scr.canvas.before:
+                        Color(1,1,1,1)
+                        rect = Rectangle(texture=tex, pos=(0,0), size=scr.size)
+                    scr.bind(size=lambda w,v,r=rect: setattr(r,"size",v), pos=lambda w,v,r=rect: setattr(r,"pos",v))
+                return
             for scr in list(root.screens):
                 # Base: dark navy
                 with scr.canvas.before:
@@ -601,10 +668,10 @@ class TransactionTracker(App):
                     Color(0.04, 0.12, 0.50, 0.45)
                     Rectangle(pos=(0, 10000 - 600), size=(4000, 600))
                 # Faint stars in canton - small, spaced, low opacity
-                stars = _Lbl(text="\u2605  \u2605  \u2605  \u2605  \u2605\n\u2605  \u2605  \u2605  \u2605  \u2605\n\u2605  \u2605  \u2605  \u2605  \u2605", font_size=18, opacity=0.12, size_hint=(0.4, 0.12), pos_hint={'x': 0, 'top': 1}, halign='center', valign='middle', color=(1, 1, 1, 1))
+                stars = _Lbl(text="*  *  *  *  *\n*  *  *  *  *\n*  *  *  *  *", font_size=18, opacity=0.12, size_hint=(0.4, 0.12), pos_hint={'x': 0, 'top': 1}, halign='center', valign='middle', color=(1, 1, 1, 1))
                 scr.add_widget(stars, index=len(scr.children))
                 # Small flag tag bottom - subtle, not bright
-                tag = _Lbl(text="\u2605 USA \u2605", font_size=12, opacity=0.25, size_hint=(1, None), height=20, pos_hint={'x': 0, 'y': 0}, halign='center', color=(1, 1, 1, 1))
+                tag = _Lbl(text="* USA *", font_size=12, opacity=0.25, size_hint=(1, None), height=20, pos_hint={'x': 0, 'y': 0}, halign='center', color=(1, 1, 1, 1))
                 scr.add_widget(tag, index=len(scr.children))
         except Exception as e:
             print("flag bg error", e)
@@ -635,7 +702,7 @@ class TransactionTracker(App):
         popup.open()
     def add_tab_bars(self, root):
         # Flyer-style bottom tabs on every screen: Home | Live Entry | Notes | Analytics | More
-        tabs = [("⌂\nHome", "dashboard"), ("⊕\nLive Entry", "live"), ("▤\nNotes", "quicknotes"), ("📊\nAnalytics", "analytics"), ("•••\nMore", "more")]
+        tabs = [("Home", "dashboard"), ("+ Live Entry", "live"), ("Notes", "quicknotes"), ("Analytics", "analytics"), ("... More", "more")]
         active_for = {"dashboard": "dashboard", "addlive": "live", "quicknotes": "quicknotes", "addnote": "quicknotes", "analytics": "analytics"}
         for scr in list(root.screens):
             if not scr.children:
@@ -880,6 +947,18 @@ class TransactionTracker(App):
         rows = self.cursor.fetchall()
         total = sum(r[1] for r in rows)
         self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live): $" + format(total, ",.2f") + "  |  " + str(len(rows)) + " entries"
+        try:
+            budget = self.get_budget(); ym = date.today().strftime("%Y-%m")
+            mtotal = sum(r[1] for r in rows if str(r[4])[:7] == ym)
+            if budget:
+                pct = int(mtotal/budget*100); left = budget-mtotal
+                score = 100 if pct<=70 else 86 if pct<=85 else 72 if pct<=100 else 55
+                bar = "#" * min(20,int(pct/5)) + "-" * max(0,20-min(20,int(pct/5)))
+                self.root.get_screen("dashboard").ids.budget_home.text = date.today().strftime("%B") + " Budget\n[b][size=28]$" + format(budget,",.0f") + "[/size][/b]    Health Score " + str(score) + "\n/ $" + format(mtotal,",.0f") + " spent   " + str(pct) + "%\n" + bar + "\n$" + format(left,",.0f") + " left"
+            else:
+                self.root.get_screen("dashboard").ids.budget_home.text = date.today().strftime("%B") + " Budget\n[b][size=28]$" + format(mtotal,",.2f") + "[/size][/b] spent\nTap here to set monthly budget in Analytics"
+        except Exception:
+            pass
         if not rows:
             box.add_widget(Label(text="No live entries yet. Tap + Live Entry.", font_size=16, size_hint_y=None, height=44))
             return
@@ -1052,23 +1131,21 @@ class TransactionTracker(App):
                 if uri is None:
                     return
                 try:
-                    # Copy picked file into app folder, then import normal path
                     resolver = PythonActivity.mActivity.getContentResolver()
                     stream = resolver.openInputStream(uri)
-                    out_path = os.path.join(os.getcwd(), "imported_pick.csv")
-                    FileOutputStream = autoclass("java.io.FileOutputStream")
-                    out = FileOutputStream(out_path)
-                    buf = bytearray(8192)
-                    # Read via Java byte array bridge
-                    jbuf = autoclass("java.lang.reflect.Array").newInstance(autoclass("java.lang.Byte").TYPE, 8192)
+                    InputStreamReader = autoclass("java.io.InputStreamReader")
+                    BufferedReader = autoclass("java.io.BufferedReader")
+                    reader = BufferedReader(InputStreamReader(stream, "UTF-8"))
+                    parts = []
                     while True:
-                        n = stream.read(jbuf)
-                        if n == -1:
+                        line = reader.readLine()
+                        if line is None:
                             break
-                        out.write(jbuf, 0, n)
-                    out.close(); stream.close()
+                        parts.append(str(line))
+                    reader.close()
+                    text = "\n".join(parts)
                     from kivy.clock import Clock
-                    Clock.schedule_once(lambda dt: self.import_csv(out_path), 0)
+                    Clock.schedule_once(lambda dt, tx=text: self.import_csv(text=tx), 0)
                 except Exception as e:
                     from kivy.clock import Clock
                     Clock.schedule_once(lambda dt: self.show_message("Import error", str(e)), 0)
@@ -1095,10 +1172,24 @@ class TransactionTracker(App):
             if p: self.import_csv(p)
         ok.bind(on_release=do_import); cancel.bind(on_release=popup.dismiss)
         popup.open()
-    def import_csv(self, path):
+    def import_csv(self, path=None, text=None):
         try:
-            with open(path, newline="", encoding="utf-8-sig") as f:
-                lines = f.readlines()
+            if text is not None:
+                if text[:2] == "PK":
+                    self.show_message("That is Excel, not CSV", "Save As / Download as CSV first, then import that CSV.")
+                    return
+                lines = text.splitlines(True)
+            else:
+                with open(path, "rb") as bf:
+                    magic = bf.read(2)
+                if magic == b"PK":
+                    self.show_message("That is Excel, not CSV", "Save As / Download as CSV first, then import that CSV.")
+                    return
+                with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
+                    lines = f.readlines()
+            if not lines or not "".join(lines).strip():
+                self.show_message("File read empty", "Android gave app an empty file. Try picking CSV from Downloads folder.")
+                return
             header_idx = None
             for i, line in enumerate(lines):
                 lower = line.lower()
@@ -1129,7 +1220,7 @@ class TransactionTracker(App):
                 return ""
             def money(s):
                 try:
-                    return float(str(s).replace(",", "").replace("$", "").strip() or 0)
+                    return float(str(s).replace(",", "").replace("$", "").replace("\u20b9", "").replace("Rs", "").strip() or 0)
                 except Exception:
                     return 0.0
             imported = 0
@@ -1187,23 +1278,50 @@ class TransactionTracker(App):
 
     def export_csv(self):
         try:
-            import csv as _csv
-            self.cursor.execute("SELECT id, amount, category, note, date, item_name, refund_check, location, quantity, unit_price FROM transactions ORDER BY date DESC, id DESC")
+            import csv as _csv, io
+            self.cursor.execute("SELECT amount, category, note, date, item_name, refund_check, location, quantity, unit_price FROM transactions ORDER BY date DESC, id DESC")
             rows = self.cursor.fetchall()
             if not rows:
-                self.show_message("Nothing to export", "No live entries yet.")
+                self.show_message("Nothing to export", "No live entries yet. Import or add one first.")
                 return
-            out = "/storage/emulated/0/Download/pocket_analytics_export.csv"
+            buf = io.StringIO(); w = _csv.writer(buf)
+            w.writerow(["date","item","category","quantity","unit_price","total amount","location","notes","refund_check"])
+            for amt,cat,note,dstr,item,ref,loc,qty,unit in rows:
+                w.writerow([dstr,item,cat,qty,unit,amt,loc,note,ref])
+            text = buf.getvalue()
+            # Android: let user pick where to save (SAF), no storage permission needed
             try:
-                f = open(out, "w", newline="", encoding="utf-8")
+                from android import activity as android_activity
+                from jnius import autoclass
+                Intent = autoclass("android.content.Intent")
+                PythonActivity = autoclass("org.kivy.android.PythonActivity")
+                intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                intent.addCategory(Intent.CATEGORY_OPENABLE)
+                intent.setType("text/csv")
+                intent.putExtra(Intent.EXTRA_TITLE, "pocket_analytics_export.csv")
+                def on_result(request_code, result_code, data):
+                    try: android_activity.unbind(on_activity_result=on_result)
+                    except Exception: pass
+                    if result_code != -1 or data is None: return
+                    try:
+                        uri = data.getData()
+                        resolver = PythonActivity.mActivity.getContentResolver()
+                        stream = resolver.openOutputStream(uri)
+                        String = autoclass("java.lang.String")
+                        stream.write(String(text).getBytes("UTF-8")); stream.close()
+                        from kivy.clock import Clock
+                        Clock.schedule_once(lambda dt: self.show_message("Exported", f"{len(rows)} entries saved where you picked."), 0)
+                    except Exception as e:
+                        from kivy.clock import Clock
+                        Clock.schedule_once(lambda dt: self.show_message("Export failed", str(e)[:200]), 0)
+                android_activity.bind(on_activity_result=on_result)
+                PythonActivity.mActivity.startActivityForResult(intent, 9912)
+                return
             except Exception:
-                out = "pocket_analytics_export.csv"
-                f = open(out, "w", newline="", encoding="utf-8")
-            with f:
-                w = _csv.writer(f)
-                w.writerow(["id", "amount", "category", "note", "date", "item_name", "refund_check", "location", "quantity", "unit_price"])
-                w.writerows(rows)
-            self.show_message("Exported", "Saved to Downloads folder: " + out + " - Open Files app > Downloads to find it.")
+                pass
+            out = "pocket_analytics_export.csv"
+            with open(out, "w", newline="", encoding="utf-8") as f: f.write(text)
+            self.show_message("Exported", f"{len(rows)} entries saved: {out}")
         except Exception as e:
             self.show_message("Export failed", str(e)[:200])
     def get_budget(self):
