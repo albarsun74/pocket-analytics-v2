@@ -109,6 +109,18 @@ class CalendarPopup(Popup):
         self.dismiss()
         self.on_pick(d.strftime("%Y-%m-%d"))
 KV = """
+<Label>:
+    color: 1, 1, 1, 1
+<Button>:
+    background_normal: ""
+    background_down: ""
+    background_color: 0.08, 0.22, 0.65, 1
+    color: 1, 1, 1, 1
+    bold: True
+<Spinner>:
+    background_normal: ""
+    background_color: 0.08, 0.22, 0.65, 1
+    color: 1, 1, 1, 1
 ScreenManager:
     DashboardScreen:
     AddLiveScreen:
@@ -128,12 +140,12 @@ ScreenManager:
             size_hint_y: None
             height: 40
         Label:
-            text: "AMERICA'S POCKET NOTEBOOK - Jot It. Check It. Keep Every Dollar."
+            text: "Your Money. Your Rules."
             font_size: 15
             size_hint_y: None
             height: 22
         Label:
-            text: "From $0 to Freedom - Never Lose a Refund Again. Your Money. Your Rules."
+            text: "Jot It. Check It. Keep Every Dollar."
             font_size: 13
             size_hint_y: None
             height: 20
@@ -151,14 +163,17 @@ ScreenManager:
             spacing: 8
             Button:
                 text: "+ Live Entry"
+                background_color: 0.05, 0.62, 0.38, 1
                 font_size: 17
                 on_release: app.open_add_live()
             Button:
                 text: "Quick Notes"
+                background_color: 0.05, 0.12, 0.38, 1
                 font_size: 17
                 on_release: app.root.current = "quicknotes"
             Button:
                 text: "Analytics"
+                background_color: 0.42, 0.16, 0.58, 1
                 font_size: 17
                 on_release:
                     app.load_analytics()
@@ -431,7 +446,7 @@ ScreenManager:
         padding: 10
         spacing: 10
         Label:
-            text: "Quick Pocket Analytics"
+            text: "Analytics"
             font_size: 24
             bold: True
             size_hint_y: None
@@ -572,18 +587,18 @@ class TransactionTracker(App):
             for scr in list(root.screens):
                 # Base: dark navy
                 with scr.canvas.before:
-                    Color(0.07, 0.10, 0.20, 1)
+                    Color(0.02, 0.08, 0.42, 1)
                     Rectangle(pos=(0, 0), size=(10000, 10000))
                     # 13 stripes, muted, very faint - alternate dark red / dark navy
                     for i in range(13):
                         y = i * 90
                         if i % 2 == 0:
-                            Color(0.45, 0.12, 0.18, 0.35)
+                            Color(0.55, 0.10, 0.16, 0.18)
                         else:
-                            Color(0.10, 0.14, 0.28, 0.35)
+                            Color(0.05, 0.16, 0.55, 0.25)
                         Rectangle(pos=(0, y), size=(10000, 45))
                     # Blue canton top-left, muted
-                    Color(0.12, 0.18, 0.38, 0.55)
+                    Color(0.04, 0.12, 0.50, 0.45)
                     Rectangle(pos=(0, 10000 - 600), size=(4000, 600))
                 # Faint stars in canton - small, spaced, low opacity
                 stars = _Lbl(text="\u2605  \u2605  \u2605  \u2605  \u2605\n\u2605  \u2605  \u2605  \u2605  \u2605\n\u2605  \u2605  \u2605  \u2605  \u2605", font_size=18, opacity=0.12, size_hint=(0.4, 0.12), pos_hint={'x': 0, 'top': 1}, halign='center', valign='middle', color=(1, 1, 1, 1))
@@ -593,10 +608,70 @@ class TransactionTracker(App):
                 scr.add_widget(tag, index=len(scr.children))
         except Exception as e:
             print("flag bg error", e)
+
+    def go_tab(self, name):
+        if name == "dashboard":
+            self.load_live(); self.root.current = "dashboard"
+        elif name == "live":
+            self.open_add_live()
+        elif name == "quicknotes":
+            self.load_notes(); self.root.current = "quicknotes"
+        elif name == "analytics":
+            self.load_analytics(); self.root.current = "analytics"
+        elif name == "more":
+            self.show_more()
+    def show_more(self):
+        content = BoxLayout(orientation="vertical", padding=10, spacing=10)
+        popup = Popup(title="More", content=content, size_hint=(0.88, 0.55))
+        for label, fn in [("Import CSV", self.open_file_manager), ("Export CSV", self.export_csv), ("Refund List", self.show_refund_list)]:
+            b = Button(text=label, font_size=18, size_hint_y=None, height=54)
+            def make(f):
+                def run(x):
+                    popup.dismiss(); f()
+                return run
+            b.bind(on_release=make(fn)); content.add_widget(b)
+        close = Button(text="Close", font_size=17, size_hint_y=None, height=50)
+        close.bind(on_release=popup.dismiss); content.add_widget(close)
+        popup.open()
+    def add_tab_bars(self, root):
+        # Flyer-style bottom tabs on every screen: Home | Live Entry | Notes | Analytics | More
+        tabs = [("⌂\nHome", "dashboard"), ("⊕\nLive Entry", "live"), ("▤\nNotes", "quicknotes"), ("📊\nAnalytics", "analytics"), ("•••\nMore", "more")]
+        active_for = {"dashboard": "dashboard", "addlive": "live", "quicknotes": "quicknotes", "addnote": "quicknotes", "analytics": "analytics"}
+        for scr in list(root.screens):
+            if not scr.children:
+                continue
+            inner = scr.children[0]
+            scr.remove_widget(inner)
+            outer = BoxLayout(orientation="vertical")
+            outer.add_widget(inner)
+            bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=68, spacing=2, padding=4)
+            # white bar like flyer phone
+            try:
+                from kivy.graphics import Color, Rectangle
+                with bar.canvas.before:
+                    Color(1, 1, 1, 1)
+                    rect = Rectangle(pos=bar.pos, size=bar.size)
+                bar.bind(pos=lambda w, v, r=rect: setattr(r, "pos", v), size=lambda w, v, r=rect: setattr(r, "size", v))
+            except Exception:
+                pass
+            for label, name in tabs:
+                is_active = active_for.get(scr.name) == name
+                btn = Button(text=label, font_size=13, halign="center", valign="middle",
+                             background_normal="", background_down="",
+                             background_color=(0.92, 0.95, 1, 1) if is_active else (1, 1, 1, 1),
+                             color=(0.05, 0.35, 0.95, 1) if is_active else (0.15, 0.15, 0.20, 1))
+                if name == "live":
+                    btn.color = (0.05, 0.62, 0.38, 1)
+                if name == "analytics" and is_active:
+                    btn.color = (0.42, 0.16, 0.58, 1)
+                btn.bind(on_release=lambda x, n=name: self.go_tab(n))
+                bar.add_widget(btn)
+            outer.add_widget(bar)
+            scr.add_widget(outer)
     def build(self):
         try:
             from kivy.core.window import Window
-            Window.clearcolor = (0.07, 0.10, 0.20, 1)  # dark navy - flag base, white text stays readable
+            Window.clearcolor = (0.02, 0.08, 0.42, 1)  # dark navy - flag base, white text stays readable
             Window.softinput_mode = 'below_target'
             Window.keyboard_anim_args = {'d': 0.2, 't': 'in_out_expo'}
         except Exception:
@@ -604,6 +679,7 @@ class TransactionTracker(App):
         self.init_db()
         root = Builder.load_string(KV)
         self.add_dollar_background(root)
+        self.add_tab_bars(root)
         return root
     def on_start(self):
         self.load_live()
@@ -954,82 +1030,161 @@ class TransactionTracker(App):
             row_box.add_widget(btn_row)
             box.add_widget(row_box)
     def open_file_manager(self):
-        # FIX: Always start in Downloads, not in the folder where main.py lives.
-        # Pydroid runs from Download/Meta AI, so old code opened that folder only.
-        start = "/storage/emulated/0/Download"
+        # Android: use system file picker (SAF). No storage permission needed.
+        # User taps CSV in Documents/Downloads, Android gives app that one file.
+        try:
+            from android import activity as android_activity
+            from jnius import autoclass
+            Intent = autoclass("android.content.Intent")
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            intent.addCategory(Intent.CATEGORY_OPENABLE)
+            intent.setType("*/*")
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, ["text/csv", "text/comma-separated-values", "application/csv", "text/plain"])
+            def on_result(request_code, result_code, data):
+                try:
+                    android_activity.unbind(on_activity_result=on_result)
+                except Exception:
+                    pass
+                if result_code != -1 or data is None:  # RESULT_OK = -1
+                    return
+                uri = data.getData()
+                if uri is None:
+                    return
+                try:
+                    # Copy picked file into app folder, then import normal path
+                    resolver = PythonActivity.mActivity.getContentResolver()
+                    stream = resolver.openInputStream(uri)
+                    out_path = os.path.join(os.getcwd(), "imported_pick.csv")
+                    FileOutputStream = autoclass("java.io.FileOutputStream")
+                    out = FileOutputStream(out_path)
+                    buf = bytearray(8192)
+                    # Read via Java byte array bridge
+                    jbuf = autoclass("java.lang.reflect.Array").newInstance(autoclass("java.lang.Byte").TYPE, 8192)
+                    while True:
+                        n = stream.read(jbuf)
+                        if n == -1:
+                            break
+                        out.write(jbuf, 0, n)
+                    out.close(); stream.close()
+                    from kivy.clock import Clock
+                    Clock.schedule_once(lambda dt: self.import_csv(out_path), 0)
+                except Exception as e:
+                    from kivy.clock import Clock
+                    Clock.schedule_once(lambda dt: self.show_message("Import error", str(e)), 0)
+            android_activity.bind(on_activity_result=on_result)
+            PythonActivity.mActivity.startActivityForResult(intent, 9911)
+            return
+        except Exception:
+            pass
+        # Desktop / Pydroid fallback: old folder chooser
+        start = "/storage/emulated/0/Documents"
         if not os.path.exists(start):
             start = str(Path.home())
         content = BoxLayout(orientation="vertical", spacing=8, padding=8)
-        content.add_widget(Label(text="Put CSV in Downloads first. Columns: item,amount,category,date,note,refund_check,location,quantity", font_size=14, size_hint_y=None, height=54))
         chooser = FileChooserListView(path=start, filters=["*.csv", "*.CSV"])
         content.add_widget(chooser)
-        # Folder shortcuts - tap to jump
-        folder_row = BoxLayout(size_hint_y=None, height=48, spacing=6)
-        for label, fpath in [("Downloads", "/storage/emulated/0/Download"), ("Documents", "/storage/emulated/0/Documents"), ("Meta AI folder", "/storage/emulated/0/Download/Meta AI"), ("Internal", "/storage/emulated/0")]:
-            fb = Button(text=label, font_size=13)
-            fb.bind(on_release=lambda x, pp=fpath: setattr(chooser, "path", pp))
-            folder_row.add_widget(fb)
-        content.add_widget(folder_row)
-        content.add_widget(Label(text="Current folder: tap a folder button above to change. CSV must be in Downloads to be easy to find.", font_size=13, size_hint_y=None, height=30))
-        path_input = TextInput(hint_text="Or paste full path", multiline=False, font_size=15, size_hint_y=None, height=48)
-        content.add_widget(path_input)
         btn_row = BoxLayout(size_hint_y=None, height=54, spacing=8)
         ok = Button(text="Import Selected CSV", font_size=16); cancel = Button(text="Cancel", font_size=16)
         btn_row.add_widget(ok); btn_row.add_widget(cancel)
         content.add_widget(btn_row)
         popup = Popup(title="Import CSV - Live entries", content=content, size_hint=(0.95, 0.92))
         def do_import(x):
-            p = path_input.text.strip() or (chooser.selection[0] if chooser.selection else "")
+            p = chooser.selection[0] if chooser.selection else ""
             popup.dismiss()
             if p: self.import_csv(p)
-            else: self.show_message("No file", "Select a CSV or paste its path.")
         ok.bind(on_release=do_import); cancel.bind(on_release=popup.dismiss)
         popup.open()
     def import_csv(self, path):
         try:
-            import csv as _csv
-            from datetime import datetime as _dt
-            with open(path, newline='', encoding='utf-8-sig') as f:
-                reader = _csv.DictReader(f)
-                if not reader.fieldnames:
-                    self.show_message("Import", "Empty CSV.")
-                    return
-                cols = {str(c).lower().strip(): c for c in reader.fieldnames}
-                def _get(row, *names):
-                    for n in names:
-                        if n in cols and row.get(cols[n]) not in (None, ""):
-                            return row.get(cols[n])
-                    return ""
-                imported = 0
-                for row in reader:
-                    try:
-                        amt_raw = _get(row, "amount", "amt", "value", "price")
-                        try: amt = float(amt_raw) if amt_raw != "" else 0.0
-                        except Exception: amt = 0.0
-                        cat = str(_get(row, "category", "cat", "type") or "Other")
-                        note = str(_get(row, "note", "description", "remarks") or "")
-                        dstr = str(_get(row, "date", "transaction_date") or today_str())
-                        try: dstr = _dt.strptime(dstr[:10], "%Y-%m-%d").strftime("%Y-%m-%d")
-                        except Exception:
-                            try: dstr = _dt.strptime(dstr[:10], "%m/%d/%Y").strftime("%Y-%m-%d")
-                            except Exception: dstr = today_str()
-                        item = str(_get(row, "item", "item_name", "name", "title", "product") or (note[:30] if note else "Imported"))
-                        refund_raw = str(_get(row, "refund_check", "refund", "keep_for_refund") or "").lower()
-                        refund = 1 if refund_raw in ("1", "true", "yes", "y") else 0
-                        loc_v2 = str(_get(row, "location", "store", "place", "shop") or "")
-                        qty_raw = _get(row, "quantity", "qty", "pieces", "count")
-                        try: qty_v2 = int(float(qty_raw)) if qty_raw != "" else 1
-                        except Exception: qty_v2 = 1
-                        unit_v2 = amt / qty_v2 if qty_v2 else amt
-                        self.cursor.execute("INSERT INTO transactions (amount, category, note, date, item_name, refund_check, location, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (amt, cat, note, dstr, item, refund, loc_v2, qty_v2, unit_v2))
-                        imported += 1
-                    except Exception:
+            with open(path, newline="", encoding="utf-8-sig") as f:
+                lines = f.readlines()
+            header_idx = None
+            for i, line in enumerate(lines):
+                lower = line.lower()
+                if "date" in lower and ("item" in lower or "description" in lower or "amount" in lower):
+                    header_idx = i
+                    break
+            if header_idx is None:
+                header_idx = 0
+            import io
+            reader = csv.DictReader(io.StringIO("".join(lines[header_idx:])))
+            if not reader.fieldnames:
+                self.show_message("Import", "No columns found.")
+                return
+            cols = {str(c).lower().strip(): c for c in reader.fieldnames if c}
+            def get(row, *names):
+                # exact column match first, then contains - avoids "total" matching wrong column
+                for name in names:
+                    if name in cols:
+                        val = row.get(cols[name])
+                        if val is not None and str(val).strip() != "":
+                            return str(val).strip()
+                for name in names:
+                    for key in cols:
+                        if name in key:
+                            val = row.get(cols[key])
+                            if val is not None and str(val).strip() != "":
+                                return str(val).strip()
+                return ""
+            def money(s):
+                try:
+                    return float(str(s).replace(",", "").replace("$", "").strip() or 0)
+                except Exception:
+                    return 0.0
+            imported = 0
+            skipped = 0
+            for row in reader:
+                try:
+                    item = get(row, "item_name", "item", "description", "name", "product", "title")
+                    if not item or item.lower() in ("total", "total spent", "grand total"):
+                        skipped += 1
                         continue
-                self.conn.commit()
-                self.load_live()
-                self.show_message("Imported", str(imported) + " rows imported from " + path)
+                    qty_raw = get(row, "quantity", "qty", "pieces", "count")
+                    try:
+                        quantity = int(float(qty_raw)) if qty_raw else 1
+                    except Exception:
+                        quantity = 1
+                    if quantity < 1:
+                        quantity = 1
+                    unit_price = money(get(row, "unit_price", "unit price", "price per piece"))
+                    amount = money(get(row, "total amount", "amount", "total", "value"))
+                    # Grok bug fixed: if amount came from a unit-price-only sheet, amount==unit and qty>1
+                    if amount == 0 and unit_price > 0:
+                        amount = unit_price * quantity
+                    if unit_price == 0 and amount > 0:
+                        unit_price = amount / quantity
+                    if amount == 0:
+                        skipped += 1
+                        continue
+                    category = get(row, "category", "cat", "type") or "Other"
+                    note = get(row, "note", "notes", "remarks")
+                    location = get(row, "location", "store", "place", "shop")
+                    refund_raw = get(row, "refund_check", "refund", "keep_for_refund").lower()
+                    refund = 1 if refund_raw in ("1", "true", "yes", "y") else 0
+                    date_raw = get(row, "date", "transaction_date")
+                    dstr = today_str()
+                    if date_raw:
+                        for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%m/%d/%Y", "%d/%m/%Y", "%Y/%m/%d", "%d-%b-%Y", "%b %d, %Y"):
+                            try:
+                                dstr = datetime.strptime(date_raw[:12].strip(), fmt).strftime("%Y-%m-%d")
+                                break
+                            except Exception:
+                                continue
+                    self.cursor.execute(
+                        "INSERT INTO transactions (amount, category, note, date, item_name, refund_check, location, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (amount, category, note, dstr, item, refund, location, quantity, unit_price),
+                    )
+                    imported += 1
+                except Exception:
+                    skipped += 1
+                    continue
+            self.conn.commit()
+            self.load_live()
+            self.show_message("Import Successful", f"{imported} imported, {skipped} skipped (total/empty rows).")
         except Exception as e:
-            self.show_message("Import error", str(e))
+            self.show_message("Import Error", str(e)[:250])
+
     def export_csv(self):
         try:
             import csv as _csv
@@ -1088,7 +1243,7 @@ class TransactionTracker(App):
             a.ids.budget_label.text=f"This month: ${total:,.2f}\nSet a monthly budget above, then Save Budget."
             a.ids.limiter_label.text="⚪ No limiter yet - set budget first"; score=100
         a.ids.mean_label.text=f"Mean expense: ${mean_entry:,.2f} per entry ({count} entries)\nMean per day: ${mean_day:,.2f}  |  Projected month: ${projected:,.2f}\nSafe mean per day: ${budget/days_in_month:,.2f}" if budget else f"Mean expense: ${mean_entry:,.2f} per entry ({count} entries)\nMean per day: ${mean_day:,.2f}  |  Projected month: ${projected:,.2f}"
-        a.ids.score_label.text=f"Score: {score}/100"
+        a.ids.score_label.text=f"Health Score: {score}/100"
         # Pie by category, this month
         from collections import defaultdict
         by=defaultdict(float)
