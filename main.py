@@ -70,20 +70,20 @@ class CalendarPopup(Popup):
     def build_ui(self):
         self.content = BoxLayout(orientation="vertical", spacing=6, padding=8)
         nav = BoxLayout(size_hint_y=None, height=52, spacing=8)
-        prev_b = Button(text="< Prev", font_size=17)
-        next_b = Button(text="Next >", font_size=17)
-        self.month_label = Label(text="", font_size=20, bold=True)
+        prev_b = Button(text="< Prev", font_size=23)
+        next_b = Button(text="Next >", font_size=23)
+        self.month_label = Label(text="", font_size=27, bold=True)
         prev_b.bind(on_release=lambda x: self.change_month(-1))
         next_b.bind(on_release=lambda x: self.change_month(1))
         nav.add_widget(prev_b); nav.add_widget(self.month_label); nav.add_widget(next_b)
         self.content.add_widget(nav)
         hdr = GridLayout(cols=7, size_hint_y=None, height=30)
         for wd in ["Mo","Tu","We","Th","Fr","Sa","Su"]:
-            hdr.add_widget(Label(text=wd, bold=True, font_size=15))
+            hdr.add_widget(Label(text=wd, bold=True, font_size=20))
         self.content.add_widget(hdr)
         self.grid = GridLayout(cols=7, spacing=3)
         self.content.add_widget(self.grid)
-        today_b = Button(text="Today", size_hint_y=None, height=48, font_size=17)
+        today_b = Button(text="Today", size_hint_y=None, height=48, font_size=23)
         today_b.bind(on_release=lambda x: self.pick(date.today()))
         self.content.add_widget(today_b)
         self.refresh()
@@ -100,7 +100,7 @@ class CalendarPopup(Popup):
         for _ in range(first_weekday):
             self.grid.add_widget(Label(text=""))
         for day in range(1, num_days+1):
-            b = Button(text=str(day), font_size=17)
+            b = Button(text=str(day), font_size=23)
             if date.today() == date(self.year, self.month, day):
                 b.background_color = (0.2, 0.7, 0.6, 1)
             b.bind(on_release=lambda x, d=day: self.pick(date(self.year, self.month, d)))
@@ -131,44 +131,119 @@ ScreenManager:
     name: "dashboard"
     BoxLayout:
         orientation: "vertical"
-        padding: 10
-        spacing: 8
-        Label:
-            text: "Pocket Analytics"
-            font_size: 30
-            bold: True
+        padding: 14
+        spacing: 12
+        BoxLayout:
             size_hint_y: None
-            height: 40
-        Label:
-            text: "Your Money. Your Rules."
-            font_size: 15
+            height: 56
+            Label:
+                text: "Pocket Analytics"
+                font_size: 30
+                bold: True
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+            Label:
+                text: "Your Money.\nYour Rules."
+                font_size: 16
+                halign: "right"
+                valign: "middle"
+                text_size: self.size
+        Button:
+            id: budget_home
+            text: "This Month Budget\nTap to set budget in Analytics"
+            font_size: 20
+            halign: "left"
+            valign: "middle"
+            text_size: self.width-28, None
+            background_color: 0.04, 0.16, 0.45, 0.95
             size_hint_y: None
-            height: 22
-        Label:
-            text: "Jot It. Check It. Keep Every Dollar."
-            font_size: 13
+            height: 118
+            on_release: app.go_tab("analytics")
+        BoxLayout:
             size_hint_y: None
-            height: 20
-            text_size: self.width, None
+            height: 168
+            spacing: 12
+            Button:
+                text: "+\nLive Entry\nMoney actually spent\n+ Add Expense"
+                font_size: 21
+                halign: "left"
+                valign: "middle"
+                text_size: self.width-24, None
+                background_color: 0.05, 0.72, 0.38, 1
+                on_release: app.go_tab("live")
+            Button:
+                text: "Analytics\nMonthly budget\n& insights"
+                font_size: 21
+                halign: "left"
+                valign: "middle"
+                text_size: self.width-24, None
+                background_color: 0.45, 0.16, 0.85, 1
+                on_release: app.go_tab("analytics")
+        Button:
+            text: "Quick Notes  >\nShopping reminders"
+            font_size: 20
+            halign: "left"
+            valign: "middle"
+            text_size: self.width-28, None
+            color: 0.08, 0.10, 0.20, 1
+            background_color: 1, 1, 1, 1
+            size_hint_y: None
+            height: 76
+            on_release: app.go_tab("quicknotes")
+        Button:
+            text: "Refund / Settlement Check  >\nTrack what's owed"
+            font_size: 20
+            halign: "left"
+            valign: "middle"
+            text_size: self.width-28, None
+            color: 0.08, 0.10, 0.20, 1
+            background_color: 1, 1, 1, 1
+            size_hint_y: None
+            height: 76
+            on_release: app.show_refund_list()
+        BoxLayout:
+            size_hint_y: None
+            height: 76
+            spacing: 10
+            Button:
+                text: "Import / Export CSV"
+                font_size: 19
+                halign: "left"
+                valign: "middle"
+                text_size: self.width-20, None
+                color: 0.08, 0.10, 0.20, 1
+                background_color: 1, 1, 1, 1
+                on_release: app.show_more()
+            Button:
+                text: "Export"
+                font_size: 18
+                background_color: 0.05, 0.45, 0.95, 1
+                size_hint_x: None
+                width: 104
+                on_release: app.export_csv()
+            Button:
+                text: "Import"
+                font_size: 18
+                color: 0.08, 0.10, 0.20, 1
+                background_color: 0.92, 0.94, 0.98, 1
+                size_hint_x: None
+                width: 104
+                on_release: app.open_file_manager()
         Label:
             id: monthly_expense
             text: "Total Spent (Live): $0"
-            font_size: 20
+            font_size: 22
             bold: True
             size_hint_y: None
-            height: 34
-        Label:
-            text: "Live Recording - money actually spent. Grouped by date."
-            font_size: 13
-            size_hint_y: None
-            height: 20
+            height: 36
         ScrollView:
             BoxLayout:
                 id: transaction_list
                 orientation: "vertical"
                 size_hint_y: None
                 height: self.minimum_height
-                spacing: 6
+                spacing: 8
 <AddLiveScreen>:
     name: "addlive"
     ScrollView:
@@ -181,13 +256,13 @@ ScreenManager:
             spacing: 10
             Label:
                 text: "Live Recording"
-                font_size: 24
+                font_size: 33
                 bold: True
                 size_hint_y: None
                 height: 36
             Label:
                 text: "Money actually spent. Press Tab on keyboard to go to next box."
-                font_size: 13
+                font_size: 18
                 size_hint_y: None
                 height: 22
                 text_size: self.width, None
@@ -196,9 +271,9 @@ ScreenManager:
                 hint_text: "What did you buy? e.g. Milk, Shoes, Medicine"
                 multiline: False
                 write_tab: False
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
-                height: 50
+                height: 64
                 on_text_validate: app.focus_next(self, "live")
             TextInput:
                 id: amount
@@ -207,18 +282,18 @@ ScreenManager:
                 input_filter: "float"
                 multiline: False
                 write_tab: False
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
-                height: 50
+                height: 64
                 on_text_validate: app.focus_next(self, "live")
             TextInput:
                 id: location_input
                 hint_text: "Location / Store (optional) - e.g. Walmart, DMart, CVS"
                 multiline: False
                 write_tab: False
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
-                height: 50
+                height: 64
                 on_text_validate: app.focus_next(self, "live")
             TextInput:
                 id: quantity_input
@@ -227,14 +302,14 @@ ScreenManager:
                 input_filter: "int"
                 multiline: False
                 write_tab: False
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
-                height: 50
+                height: 64
                 on_text_validate: app.focus_next(self, "live")
             Label:
                 id: total_label
                 text: "Total: $0.00"
-                font_size: 18
+                font_size: 25
                 bold: True
                 size_hint_y: None
                 height: 30
@@ -242,15 +317,15 @@ ScreenManager:
                 id: category
                 text: "Food"
                 values: ["Food", "Clothing", "Pharmacy", "Recreation", "Transport", "Shopping", "Housing", "Health", "Other"]
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
-                height: 50
+                height: 64
             Button:
                 id: date_btn
                 text: "Date: Today - tap to pick from calendar"
-                font_size: 16
+                font_size: 22
                 size_hint_y: None
-                height: 50
+                height: 64
                 on_release: app.open_calendar("live")
             BoxLayout:
                 size_hint_y: None
@@ -262,7 +337,7 @@ ScreenManager:
                     width: 40
                 Label:
                     text: "Keep for refund / settlement check"
-                    font_size: 16
+                    font_size: 22
                     halign: "left"
                     valign: "middle"
                     text_size: self.size
@@ -271,20 +346,20 @@ ScreenManager:
                 hint_text: "Note (optional) - store, why, receipt?"
                 multiline: True
                 write_tab: False
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
                 height: 66
             Button:
                 text: "Save Live Entry"
-                font_size: 18
+                font_size: 25
                 size_hint_y: None
-                height: 54
+                height: 68
                 on_release: app.save_live()
             Button:
                 text: "Back"
-                font_size: 18
+                font_size: 25
                 size_hint_y: None
-                height: 54
+                height: 68
                 on_release: app.go_back()
 <QuickNotesScreen>:
     name: "quicknotes"
@@ -294,24 +369,24 @@ ScreenManager:
         spacing: 8
         Label:
             text: "Quick Notes"
-            font_size: 26
+            font_size: 35
             bold: True
             size_hint_y: None
             height: 38
         Label:
             text: "Before you go to store / market. Reminders only."
-            font_size: 14
+            font_size: 20
             size_hint_y: None
             height: 20
         Label:
             text: "Not counted in spending or Analytics."
-            font_size: 14
+            font_size: 20
             size_hint_y: None
             height: 20
         Label:
             id: notes_count
             text: "0 notes"
-            font_size: 16
+            font_size: 22
             size_hint_y: None
             height: 24
         ScrollView:
@@ -323,15 +398,15 @@ ScreenManager:
                 spacing: 6
         BoxLayout:
             size_hint_y: None
-            height: 54
+            height: 68
             spacing: 8
             Button:
                 text: "+ New Quick Note"
-                font_size: 17
+                font_size: 24
                 on_release: app.open_add_note()
             Button:
                 text: "Back to Live"
-                font_size: 17
+                font_size: 24
                 on_release: app.go_back()
 <AddNoteScreen>:
     name: "addnote"
@@ -345,7 +420,7 @@ ScreenManager:
             spacing: 10
             Label:
                 text: "Quick Note - Reminder Only"
-                font_size: 24
+                font_size: 33
                 bold: True
                 size_hint_y: None
                 height: 36
@@ -354,9 +429,9 @@ ScreenManager:
                 hint_text: "What to buy? e.g. Rice 5kg, Notebook"
                 multiline: False
                 write_tab: False
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
-                height: 50
+                height: 64
                 on_text_validate: app.focus_next(self, "note")
             TextInput:
                 id: note_amount
@@ -364,43 +439,43 @@ ScreenManager:
                 input_filter: "float"
                 multiline: False
                 write_tab: False
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
-                height: 50
+                height: 64
                 on_text_validate: app.focus_next(self, "note")
             Spinner:
                 id: note_category
                 text: "Food"
                 values: ["Food", "Clothing", "Pharmacy", "Recreation", "Transport", "Shopping", "Housing", "Health", "Other"]
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
-                height: 50
+                height: 64
             Button:
                 id: note_date_btn
                 text: "Date: Today - tap to pick from calendar"
-                font_size: 16
+                font_size: 22
                 size_hint_y: None
-                height: 50
+                height: 64
                 on_release: app.open_calendar("note")
             TextInput:
                 id: note_text
                 hint_text: "Reminder - e.g. buy from store, check price"
                 multiline: True
                 write_tab: False
-                font_size: 17
+                font_size: 24
                 size_hint_y: None
                 height: 76
             Button:
                 text: "Save Quick Note"
-                font_size: 18
+                font_size: 25
                 size_hint_y: None
-                height: 54
+                height: 68
                 on_release: app.save_note()
             Button:
                 text: "Back"
-                font_size: 18
+                font_size: 25
                 size_hint_y: None
-                height: 54
+                height: 68
                 on_release: app.go_back()
 <AnalyticsScreen>:
     name: "analytics"
@@ -410,13 +485,13 @@ ScreenManager:
         spacing: 10
         Label:
             text: "Analytics"
-            font_size: 24
+            font_size: 33
             bold: True
             size_hint_y: None
             height: 36
         Label:
             text: "Live only. Quick Notes are NOT counted."
-            font_size: 14
+            font_size: 20
             size_hint_y: None
             height: 20
         ScrollView:
@@ -428,13 +503,13 @@ ScreenManager:
                 Label:
                     id: score_label
                     text: "Score: --"
-                    font_size: 19
+                    font_size: 26
                     bold: True
                     size_hint_y: None
                     height: 30
                 Label:
                     text: "Monthly budget ($)"
-                    font_size: 16
+                    font_size: 22
                     size_hint_y: None
                     height: 22
                 BoxLayout:
@@ -447,17 +522,17 @@ ScreenManager:
                         hint_text: "e.g. 500"
                         input_filter: "float"
                         multiline: False
-                        font_size: 18
+                        font_size: 25
                     Button:
                         text: "Save Budget"
                         size_hint_x: None
                         width: 140
-                        font_size: 16
+                        font_size: 22
                         on_release: app.save_budget()
                 Label:
                     id: budget_label
                     text: ""
-                    font_size: 17
+                    font_size: 24
                     bold: True
                     size_hint_y: None
                     height: self.texture_size[1]
@@ -465,21 +540,21 @@ ScreenManager:
                 Label:
                     id: mean_label
                     text: ""
-                    font_size: 16
+                    font_size: 22
                     size_hint_y: None
                     height: self.texture_size[1]
                     text_size: self.width, None
                 Label:
                     id: limiter_label
                     text: ""
-                    font_size: 18
+                    font_size: 25
                     bold: True
                     size_hint_y: None
                     height: self.texture_size[1]
                     text_size: self.width, None
                 Label:
                     text: "Where did money go? This month"
-                    font_size: 17
+                    font_size: 24
                     bold: True
                     size_hint_y: None
                     height: 26
@@ -491,22 +566,22 @@ ScreenManager:
                 Label:
                     id: pie_legend
                     text: ""
-                    font_size: 15
+                    font_size: 21
                     size_hint_y: None
                     height: self.texture_size[1]
                     text_size: self.width, None
                 Label:
                     id: insights_label
                     text: ""
-                    font_size: 16
+                    font_size: 22
                     size_hint_y: None
                     height: self.texture_size[1]
                     text_size: self.width, None
         Button:
             text: "Back to Live"
-            font_size: 18
+            font_size: 25
             size_hint_y: None
-            height: 54
+            height: 68
             on_release: app.go_back()
 """
 
@@ -578,13 +653,13 @@ class TransactionTracker(App):
         content = BoxLayout(orientation="vertical", padding=10, spacing=10)
         popup = Popup(title="More", content=content, size_hint=(0.88, 0.55))
         for label, fn in [("Import CSV", self.open_file_manager), ("Export CSV", self.export_csv), ("Refund List", self.show_refund_list)]:
-            b = Button(text=label, font_size=18, size_hint_y=None, height=54)
+            b = Button(text=label, font_size=24, size_hint_y=None, height=54)
             def make(f):
                 def run(x):
                     popup.dismiss(); f()
                 return run
             b.bind(on_release=make(fn)); content.add_widget(b)
-        close = Button(text="Close", font_size=17, size_hint_y=None, height=50)
+        close = Button(text="Close", font_size=23, size_hint_y=None, height=50)
         close.bind(on_release=popup.dismiss); content.add_widget(close)
         popup.open()
     def add_tab_bars(self, root):
@@ -610,7 +685,7 @@ class TransactionTracker(App):
                 pass
             for label, name in tabs:
                 is_active = active_for.get(scr.name) == name
-                btn = Button(text=label, font_size=13, halign="center", valign="middle",
+                btn = Button(text=label, font_size=18, halign="center", valign="middle",
                              background_normal="", background_down="",
                              background_color=(0.92, 0.95, 1, 1) if is_active else (1, 1, 1, 1),
                              color=(0.05, 0.35, 0.95, 1) if is_active else (0.15, 0.15, 0.20, 1))
@@ -640,10 +715,10 @@ class TransactionTracker(App):
         self.load_notes()
     def show_message(self, title, text):
         content = BoxLayout(orientation="vertical", padding=10, spacing=10)
-        lbl = Label(text=text, font_size=16, size_hint_y=None, height=120)
+        lbl = Label(text=text, font_size=22, size_hint_y=None, height=120)
         lbl.text_size = (520, None)
         content.add_widget(lbl)
-        btn = Button(text="OK", size_hint_y=None, height=48, font_size=17)
+        btn = Button(text="OK", size_hint_y=None, height=48, font_size=23)
         content.add_widget(btn)
         popup = Popup(title=title, content=content, size_hint=(0.88, 0.48))
         btn.bind(on_release=popup.dismiss)
@@ -778,8 +853,16 @@ class TransactionTracker(App):
             self.cursor.execute("INSERT INTO transactions (amount, category, note, date, item_name, refund_check, location, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", (amount, category, note, self.live_date, item, refund, location, quantity, unit_price))
         self.conn.commit()
         self.editing_live_id = None
-        self.show_message("Saved", "Live entry saved. You can check it later for refund.")
+        for fid in ("item_name","amount","location_input","quantity_input","note"):
+            try: s.ids[fid].text = ""
+            except Exception: pass
+        try: s.ids.refund_check.active = False
+        except Exception: pass
+        self.root.current = "dashboard"
         self.load_live()
+        from kivy.clock import Clock
+        Clock.schedule_once(lambda dt: self.load_live(), 0.2)
+        self.show_message("Saved", item + " saved. List updated on Home.")
     def edit_live(self, row_id):
         self.cursor.execute("SELECT amount, category, note, date, item_name, refund_check, location, quantity, unit_price FROM transactions WHERE id=?", (row_id,))
         r = self.cursor.fetchone()
@@ -834,8 +917,19 @@ class TransactionTracker(App):
         rows = self.cursor.fetchall()
         total = sum(r[1] for r in rows)
         self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live): $" + format(total, ",.2f") + "  |  " + str(len(rows)) + " entries"
+        try:
+            budget=self.get_budget(); ym=date.today().strftime("%Y-%m")
+            mtotal=sum(r[1] for r in rows if str(r[4])[:7]==ym)
+            bh=self.root.get_screen("dashboard").ids.budget_home
+            if budget:
+                pct=int(mtotal/budget*100); score=100 if pct<=70 else 86 if pct<=85 else 72 if pct<=100 else 55
+                bh.text=date.today().strftime("%B")+" Budget  $"+format(budget,",.0f")+"\nSpent $"+format(mtotal,",.0f")+"  |  "+str(pct)+"%  |  Left $"+format(budget-mtotal,",.0f")+"\nHealth Score "+str(score)
+            else:
+                bh.text=date.today().strftime("%B")+" Spent  $"+format(mtotal,",.2f")+"\nTap to set monthly budget in Analytics"
+        except Exception:
+            pass
         if not rows:
-            box.add_widget(Label(text="No live entries yet. Tap + Live Entry.", font_size=16, size_hint_y=None, height=44))
+            box.add_widget(Label(text="No live entries yet. Tap + Live Entry.", font_size=22, size_hint_y=None, height=44))
             return
         # Group by date first, so collapse hides ALL entries of that day
         grouped = {}
@@ -852,7 +946,7 @@ class TransactionTracker(App):
             is_collapsed = dstr in self.collapsed_dates
             arrow = "[+] " if is_collapsed else "[-] "
             state = "tap to show" if is_collapsed else "tap to hide"
-            header = Button(text=arrow + pretty_date(dstr) + " - $" + format(day_total, ",.2f") + " - " + state, font_size=17, bold=True, size_hint_y=None, height=44, halign="left", valign="middle")
+            header = Button(text=arrow + pretty_date(dstr) + " - $" + format(day_total, ",.2f") + " - " + state, font_size=23, bold=True, size_hint_y=None, height=44, halign="left", valign="middle")
             header.text_size = (self.root.width-30, None)
             header.bind(on_release=lambda x, dd=dstr: self.toggle_date_group(dd))
             box.add_widget(header)
@@ -869,15 +963,15 @@ class TransactionTracker(App):
                     breakdown = ""
                 row_box = BoxLayout(orientation="vertical", size_hint_y=None, height=78, spacing=2)
                 main_txt = str(item or "Untitled") + qty_txt + "  -  $" + format(amount, ",.2f") + breakdown + "  |  " + str(category or "Other") + loc_txt + refund_txt
-                lbl = Label(text=main_txt, font_size=16, halign="left", valign="middle", size_hint_y=None, height=28)
+                lbl = Label(text=main_txt, font_size=22, halign="left", valign="middle", size_hint_y=None, height=28)
                 lbl.text_size = (self.root.width-30, None)
                 row_box.add_widget(lbl)
                 if note:
-                    nlbl = Label(text=note, font_size=14, halign="left", valign="middle", size_hint_y=None, height=20)
+                    nlbl = Label(text=note, font_size=19, halign="left", valign="middle", size_hint_y=None, height=20)
                     nlbl.text_size = (self.root.width-30, None)
                     row_box.add_widget(nlbl)
                 btn_row = BoxLayout(size_hint_y=None, height=28, spacing=8)
-                e = Button(text="Edit", font_size=14); d = Button(text="Delete", font_size=14)
+                e = Button(text="Edit", font_size=19); d = Button(text="Delete", font_size=19)
                 e.bind(on_release=lambda x, rid=row_id: self.edit_live(rid))
                 d.bind(on_release=lambda x, rid=row_id: self.delete_live(rid))
                 btn_row.add_widget(e); btn_row.add_widget(d)
@@ -955,28 +1049,28 @@ class TransactionTracker(App):
         rows = self.cursor.fetchall()
         self.root.get_screen("quicknotes").ids.notes_count.text = str(len(rows)) + " notes - tap Bought it when you buy it"
         if not rows:
-            box.add_widget(Label(text="No quick notes. Tap + New Quick Note before going to market.", font_size=16, size_hint_y=None, height=44))
+            box.add_widget(Label(text="No quick notes. Tap + New Quick Note before going to market.", font_size=22, size_hint_y=None, height=44))
             return
         cur = None
         for row_id, item, amt, cat, dstr, note, done in rows:
             if dstr != cur:
                 cur = dstr
-                h = Label(text=pretty_date(dstr), font_size=18, bold=True, halign="left", valign="middle", size_hint_y=None, height=32)
+                h = Label(text=pretty_date(dstr), font_size=24, bold=True, halign="left", valign="middle", size_hint_y=None, height=32)
                 h.text_size = (self.root.width-30, None)
                 box.add_widget(h)
             amt_txt = "  ~ $" + format(amt, ",.0f") if amt else ""
             row_box = BoxLayout(orientation="vertical", size_hint_y=None, height=82, spacing=2)
             main_txt = str(item or "Note") + "  |  " + str(cat or "Other") + amt_txt
-            lbl = Label(text=main_txt, font_size=16, halign="left", valign="middle", size_hint_y=None, height=28)
+            lbl = Label(text=main_txt, font_size=22, halign="left", valign="middle", size_hint_y=None, height=28)
             lbl.text_size = (self.root.width-30, None)
             row_box.add_widget(lbl)
             if note:
-                nlbl = Label(text=note, font_size=14, halign="left", valign="middle", size_hint_y=None, height=20)
+                nlbl = Label(text=note, font_size=19, halign="left", valign="middle", size_hint_y=None, height=20)
                 nlbl.text_size = (self.root.width-30, None)
                 row_box.add_widget(nlbl)
             btn_row = BoxLayout(size_hint_y=None, height=30, spacing=6)
-            bought = Button(text="Bought it -> Live", font_size=13)
-            e = Button(text="Edit", font_size=13); d = Button(text="Delete", font_size=13)
+            bought = Button(text="Bought it -> Live", font_size=18)
+            e = Button(text="Edit", font_size=18); d = Button(text="Delete", font_size=18)
             bought.bind(on_release=lambda x, rid=row_id: self.complete_note_to_live(rid))
             e.bind(on_release=lambda x, rid=row_id: self.edit_note(rid))
             d.bind(on_release=lambda x, rid=row_id: self.delete_note(rid))
@@ -1037,7 +1131,7 @@ class TransactionTracker(App):
         chooser = FileChooserListView(path=start, filters=["*.csv", "*.CSV"])
         content.add_widget(chooser)
         btn_row = BoxLayout(size_hint_y=None, height=54, spacing=8)
-        ok = Button(text="Import Selected CSV", font_size=16); cancel = Button(text="Cancel", font_size=16)
+        ok = Button(text="Import Selected CSV", font_size=22); cancel = Button(text="Cancel", font_size=22)
         btn_row.add_widget(ok); btn_row.add_widget(cancel)
         content.add_widget(btn_row)
         popup = Popup(title="Import CSV - Live entries", content=content, size_hint=(0.95, 0.92))
