@@ -108,22 +108,6 @@ class CalendarPopup(Popup):
     def pick(self, d):
         self.dismiss()
         self.on_pick(d.strftime("%Y-%m-%d"))
-
-from kivy.properties import ListProperty
-from kivy.factory import Factory
-class RoundedButton(Button):
-    bg = ListProperty([0.08,0.22,0.65,1])
-    def __init__(self,**kw):
-        super().__init__(**kw)
-        self.background_normal=""; self.background_down=""; self.background_color=(0,0,0,0)
-        self.bind(pos=self._draw,size=self._draw,bg=self._draw)
-    def _draw(self,*a):
-        from kivy.graphics import Color, RoundedRectangle
-        self.canvas.before.clear()
-        with self.canvas.before:
-            Color(*self.bg)
-            RoundedRectangle(pos=self.pos,size=self.size,radius=[18])
-Factory.register("RoundedButton",cls=RoundedButton)
 KV = """
 <Label>:
     color: 1, 1, 1, 1
@@ -147,115 +131,37 @@ ScreenManager:
     name: "dashboard"
     BoxLayout:
         orientation: "vertical"
-        padding: 12
-        spacing: 10
-        BoxLayout:
+        padding: 10
+        spacing: 8
+        Label:
+            text: "Pocket Analytics"
+            font_size: 30
+            bold: True
             size_hint_y: None
-            height: 44
-            Label:
-                text: "[b]Pocket Analytics[/b]"
-                markup: True
-                font_size: 22
-                halign: "left"
-                valign: "middle"
-                text_size: self.size
-            Label:
-                text: "Your Money. Your Rules."
-                font_size: 12
-                halign: "right"
-                valign: "middle"
-                text_size: self.size
-        RoundedButton:
-            id: budget_home
-            markup: True
-            halign: "left"
-            valign: "middle"
-            text_size: self.width-24, None
-            font_size: 16
-            bg: 0.04, 0.14, 0.38, 1
-            size_hint_y: None
-            height: 104
-            text: "This Month Budget\n[b][size=28]$0[/size][/b]   Health Score --\nSet budget in Analytics"
-            on_release: app.go_tab("analytics")
-        BoxLayout:
-            size_hint_y: None
-            height: 150
-            spacing: 10
-            RoundedButton:
-                markup: True
-                halign: "left"
-                valign: "middle"
-                text_size: self.width-24, None
-                font_size: 15
-                bg: 0.05, 0.72, 0.38, 1
-                text: "[size=30][b]+[/b][/size]\n[b][size=20]Live Entry[/size][/b]\nMoney actually spent\n\n+ Add Expense"
-                on_release: app.go_tab("live")
-            RoundedButton:
-                markup: True
-                halign: "left"
-                valign: "middle"
-                text_size: self.width-24, None
-                font_size: 15
-                bg: 0.45, 0.16, 0.85, 1
-                text: "[size=24][b]|||[/b][/size]\n[b][size=20]Analytics[/size][/b]\nMonthly budget\n& insights"
-                on_release: app.go_tab("analytics")
-        RoundedButton:
-            markup: True
-            halign: "left"
-            text_size: self.width-24, None
+            height: 40
+        Label:
+            text: "Your Money. Your Rules."
             font_size: 15
-            color: 0.08, 0.10, 0.20, 1
-            bg: 1, 1, 1, 1
             size_hint_y: None
-            height: 58
-            text: "[b]Quick Notes[/b]                         >\n[size=12]Shopping reminders[/size]"
-            on_release: app.go_tab("quicknotes")
-        RoundedButton:
-            markup: True
-            halign: "left"
-            text_size: self.width-24, None
-            font_size: 15
-            color: 0.08, 0.10, 0.20, 1
-            bg: 1, 1, 1, 1
+            height: 22
+        Label:
+            text: "Jot It. Check It. Keep Every Dollar."
+            font_size: 13
             size_hint_y: None
-            height: 58
-            text: "[b]Refund / Settlement Check[/b]      >\n[size=12]Track what's owed[/size]"
-            on_release: app.show_refund_list()
-        BoxLayout:
-            size_hint_y: None
-            height: 58
-            spacing: 8
-            RoundedButton:
-                markup: True
-                halign: "left"
-                text_size: self.width-20, None
-                font_size: 15
-                color: 0.08, 0.10, 0.20, 1
-                bg: 1, 1, 1, 1
-                text: "[b]Import / Export CSV[/b]"
-                on_release: app.show_more()
-            RoundedButton:
-                text: "Export"
-                font_size: 14
-                bg: 0.05, 0.45, 0.95, 1
-                size_hint_x: None
-                width: 82
-                on_release: app.export_csv()
-            RoundedButton:
-                text: "Import"
-                font_size: 14
-                color: 0.08, 0.10, 0.20, 1
-                bg: 0.92, 0.94, 0.98, 1
-                size_hint_x: None
-                width: 82
-                on_release: app.open_file_manager()
+            height: 20
+            text_size: self.width, None
         Label:
             id: monthly_expense
             text: "Total Spent (Live): $0"
-            font_size: 16
+            font_size: 20
             bold: True
             size_hint_y: None
-            height: 26
+            height: 34
+        Label:
+            text: "Live Recording - money actually spent. Grouped by date."
+            font_size: 13
+            size_hint_y: None
+            height: 20
         ScrollView:
             BoxLayout:
                 id: transaction_list
@@ -636,7 +542,6 @@ class TransactionTracker(App):
     editing_live_id = None
     editing_note_id = None
     def add_dollar_background(self, root):
-        # Safe: any background error must NEVER crash app opening
         try:
             from kivy.graphics import Color, Rectangle
             tex = None
@@ -644,25 +549,20 @@ class TransactionTracker(App):
                 if os.path.exists("bg.png"):
                     from kivy.core.image import Image as CoreImage
                     tex = CoreImage("bg.png").texture
-            except Exception as e:
-                print("bg load failed", e); tex = None
+            except Exception:
+                tex = None
             for scr in list(root.screens):
                 try:
                     with scr.canvas.before:
                         if tex is not None:
-                            Color(1, 1, 1, 1)
-                            rect = Rectangle(texture=tex, pos=(0, 0), size=(2000, 4000))
+                            Color(1,1,1,1); rect = Rectangle(texture=tex, pos=(0,0), size=(2000,4000))
                         else:
-                            Color(0.02, 0.08, 0.42, 1)
-                            rect = Rectangle(pos=(0, 0), size=(2000, 4000))
-                    def _resize(w, v, r=rect):
-                        try: r.size = v
-                        except Exception: pass
-                    scr.bind(size=_resize)
-                except Exception as e:
-                    print("bg screen failed", e)
-        except Exception as e:
-            print("background skipped", e)
+                            Color(0.02,0.08,0.42,1); rect = Rectangle(pos=(0,0), size=(2000,4000))
+                    scr.bind(size=lambda w,v,r=rect: setattr(r,"size",v))
+                except Exception:
+                    pass
+        except Exception:
+            pass
     def go_tab(self, name):
         if name == "dashboard":
             self.load_live(); self.root.current = "dashboard"
@@ -934,18 +834,6 @@ class TransactionTracker(App):
         rows = self.cursor.fetchall()
         total = sum(r[1] for r in rows)
         self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live): $" + format(total, ",.2f") + "  |  " + str(len(rows)) + " entries"
-        try:
-            budget = self.get_budget(); ym = date.today().strftime("%Y-%m")
-            mtotal = sum(r[1] for r in rows if str(r[4])[:7] == ym)
-            if budget:
-                pct = int(mtotal/budget*100); left = budget-mtotal
-                score = 100 if pct<=70 else 86 if pct<=85 else 72 if pct<=100 else 55
-                bar = "#" * min(20,int(pct/5)) + "-" * max(0,20-min(20,int(pct/5)))
-                self.root.get_screen("dashboard").ids.budget_home.text = date.today().strftime("%B") + " Budget\n[b][size=28]$" + format(budget,",.0f") + "[/size][/b]    Health Score " + str(score) + "\n/ $" + format(mtotal,",.0f") + " spent   " + str(pct) + "%\n" + bar + "\n$" + format(left,",.0f") + " left"
-            else:
-                self.root.get_screen("dashboard").ids.budget_home.text = date.today().strftime("%B") + " Budget\n[b][size=28]$" + format(mtotal,",.2f") + "[/size][/b] spent\nTap here to set monthly budget in Analytics"
-        except Exception:
-            pass
         if not rows:
             box.add_widget(Label(text="No live entries yet. Tap + Live Entry.", font_size=16, size_hint_y=None, height=44))
             return
@@ -1162,20 +1050,17 @@ class TransactionTracker(App):
     def import_csv(self, path=None, text=None):
         try:
             if text is not None:
-                if text[:2] == "PK":
-                    self.show_message("That is Excel, not CSV", "Save As / Download as CSV first, then import that CSV.")
-                    return
                 lines = text.splitlines(True)
             else:
                 with open(path, "rb") as bf:
                     magic = bf.read(2)
                 if magic == b"PK":
-                    self.show_message("That is Excel, not CSV", "Save As / Download as CSV first, then import that CSV.")
+                    self.show_message("That is Excel, not CSV", "Save As / Download as CSV first.")
                     return
                 with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
                     lines = f.readlines()
             if not lines or not "".join(lines).strip():
-                self.show_message("File read empty", "Android gave app an empty file. Try picking CSV from Downloads folder.")
+                self.show_message("File read empty", "Android gave app an empty file.")
                 return
             header_idx = None
             for i, line in enumerate(lines):
