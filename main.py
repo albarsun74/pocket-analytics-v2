@@ -636,46 +636,33 @@ class TransactionTracker(App):
     editing_live_id = None
     editing_note_id = None
     def add_dollar_background(self, root):
-        # Muted American flag: dark navy base + faded stripes + faint stars.
-        # NOT bright. Opacity is very low so white text stays readable.
+        # Safe: any background error must NEVER crash app opening
         try:
             from kivy.graphics import Color, Rectangle
-            from kivy.uix.label import Label as _Lbl
-            # Exact flyer background image if bg.png uploaded beside main.py
-            if os.path.exists("bg.png"):
-                from kivy.core.image import Image as CoreImage
-                tex = CoreImage("bg.png").texture
-                for scr in list(root.screens):
-                    with scr.canvas.before:
-                        Color(1,1,1,1)
-                        rect = Rectangle(texture=tex, pos=(0,0), size=scr.size)
-                    scr.bind(size=lambda w,v,r=rect: setattr(r,"size",v), pos=lambda w,v,r=rect: setattr(r,"pos",v))
-                return
+            tex = None
+            try:
+                if os.path.exists("bg.png"):
+                    from kivy.core.image import Image as CoreImage
+                    tex = CoreImage("bg.png").texture
+            except Exception as e:
+                print("bg load failed", e); tex = None
             for scr in list(root.screens):
-                # Base: dark navy
-                with scr.canvas.before:
-                    Color(0.02, 0.08, 0.42, 1)
-                    Rectangle(pos=(0, 0), size=(10000, 10000))
-                    # 13 stripes, muted, very faint - alternate dark red / dark navy
-                    for i in range(13):
-                        y = i * 90
-                        if i % 2 == 0:
-                            Color(0.55, 0.10, 0.16, 0.18)
+                try:
+                    with scr.canvas.before:
+                        if tex is not None:
+                            Color(1, 1, 1, 1)
+                            rect = Rectangle(texture=tex, pos=(0, 0), size=(2000, 4000))
                         else:
-                            Color(0.05, 0.16, 0.55, 0.25)
-                        Rectangle(pos=(0, y), size=(10000, 45))
-                    # Blue canton top-left, muted
-                    Color(0.04, 0.12, 0.50, 0.45)
-                    Rectangle(pos=(0, 10000 - 600), size=(4000, 600))
-                # Faint stars in canton - small, spaced, low opacity
-                stars = _Lbl(text="*  *  *  *  *\n*  *  *  *  *\n*  *  *  *  *", font_size=18, opacity=0.12, size_hint=(0.4, 0.12), pos_hint={'x': 0, 'top': 1}, halign='center', valign='middle', color=(1, 1, 1, 1))
-                scr.add_widget(stars, index=len(scr.children))
-                # Small flag tag bottom - subtle, not bright
-                tag = _Lbl(text="* USA *", font_size=12, opacity=0.25, size_hint=(1, None), height=20, pos_hint={'x': 0, 'y': 0}, halign='center', color=(1, 1, 1, 1))
-                scr.add_widget(tag, index=len(scr.children))
+                            Color(0.02, 0.08, 0.42, 1)
+                            rect = Rectangle(pos=(0, 0), size=(2000, 4000))
+                    def _resize(w, v, r=rect):
+                        try: r.size = v
+                        except Exception: pass
+                    scr.bind(size=_resize)
+                except Exception as e:
+                    print("bg screen failed", e)
         except Exception as e:
-            print("flag bg error", e)
-
+            print("background skipped", e)
     def go_tab(self, name):
         if name == "dashboard":
             self.load_live(); self.root.current = "dashboard"
