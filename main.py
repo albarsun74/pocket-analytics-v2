@@ -110,16 +110,16 @@ class CalendarPopup(Popup):
         self.on_pick(d.strftime("%Y-%m-%d"))
 KV = """
 <Label>:
-    color: 1, 1, 1, 1
+    color: 1, 0.84, 0.35, 1
 <Button>:
     background_normal: ""
     background_down: ""
-    background_color: 0.08, 0.22, 0.65, 1
+    background_color: 0.72, 0.53, 0.12, 1
     color: 1, 1, 1, 1
     bold: True
 <Spinner>:
     background_normal: ""
-    background_color: 0.08, 0.22, 0.65, 1
+    background_color: 0.72, 0.53, 0.12, 1
     color: 1, 1, 1, 1
 ScreenManager:
     DashboardScreen:
@@ -131,119 +131,44 @@ ScreenManager:
     name: "dashboard"
     BoxLayout:
         orientation: "vertical"
-        padding: 14
-        spacing: 12
-        BoxLayout:
+        padding: 10
+        spacing: 8
+        Label:
+            text: "Pocket Analytics"
+            font_size: 38
+            bold: True
             size_hint_y: None
-            height: 56
-            Label:
-                text: "Pocket Analytics"
-                font_size: 30
-                bold: True
-                halign: "left"
-                valign: "middle"
-                text_size: self.size
-            Label:
-                text: "Your Money.\nYour Rules."
-                font_size: 16
-                halign: "right"
-                valign: "middle"
-                text_size: self.size
-        Button:
-            id: budget_home
-            text: "This Month Budget\nTap to set budget in Analytics"
-            font_size: 20
-            halign: "left"
-            valign: "middle"
-            text_size: self.width-28, None
-            background_color: 0.04, 0.16, 0.45, 0.95
+            height: 40
+        Label:
+            text: "Your Money. Your Rules."
+            font_size: 21
             size_hint_y: None
-            height: 118
-            on_release: app.go_tab("analytics")
-        BoxLayout:
+            height: 22
+        Label:
+            text: "Jot It. Check It. Keep Every Dollar."
+            font_size: 18
             size_hint_y: None
-            height: 168
-            spacing: 12
-            Button:
-                text: "+\nLive Entry\nMoney actually spent\n+ Add Expense"
-                font_size: 21
-                halign: "left"
-                valign: "middle"
-                text_size: self.width-24, None
-                background_color: 0.05, 0.72, 0.38, 1
-                on_release: app.go_tab("live")
-            Button:
-                text: "Analytics\nMonthly budget\n& insights"
-                font_size: 21
-                halign: "left"
-                valign: "middle"
-                text_size: self.width-24, None
-                background_color: 0.45, 0.16, 0.85, 1
-                on_release: app.go_tab("analytics")
-        Button:
-            text: "Quick Notes  >\nShopping reminders"
-            font_size: 20
-            halign: "left"
-            valign: "middle"
-            text_size: self.width-28, None
-            color: 0.08, 0.10, 0.20, 1
-            background_color: 1, 1, 1, 1
-            size_hint_y: None
-            height: 76
-            on_release: app.go_tab("quicknotes")
-        Button:
-            text: "Refund / Settlement Check  >\nTrack what's owed"
-            font_size: 20
-            halign: "left"
-            valign: "middle"
-            text_size: self.width-28, None
-            color: 0.08, 0.10, 0.20, 1
-            background_color: 1, 1, 1, 1
-            size_hint_y: None
-            height: 76
-            on_release: app.show_refund_list()
-        BoxLayout:
-            size_hint_y: None
-            height: 76
-            spacing: 10
-            Button:
-                text: "Import / Export CSV"
-                font_size: 19
-                halign: "left"
-                valign: "middle"
-                text_size: self.width-20, None
-                color: 0.08, 0.10, 0.20, 1
-                background_color: 1, 1, 1, 1
-                on_release: app.show_more()
-            Button:
-                text: "Export"
-                font_size: 18
-                background_color: 0.05, 0.45, 0.95, 1
-                size_hint_x: None
-                width: 104
-                on_release: app.export_csv()
-            Button:
-                text: "Import"
-                font_size: 18
-                color: 0.08, 0.10, 0.20, 1
-                background_color: 0.92, 0.94, 0.98, 1
-                size_hint_x: None
-                width: 104
-                on_release: app.open_file_manager()
+            height: 20
+            text_size: self.width, None
         Label:
             id: monthly_expense
             text: "Total Spent (Live): $0"
-            font_size: 22
+            font_size: 28
             bold: True
             size_hint_y: None
-            height: 36
+            height: 34
+        Label:
+            text: "Live Recording - money actually spent. Grouped by date."
+            font_size: 18
+            size_hint_y: None
+            height: 20
         ScrollView:
             BoxLayout:
                 id: transaction_list
                 orientation: "vertical"
                 size_hint_y: None
                 height: self.minimum_height
-                spacing: 8
+                spacing: 6
 <AddLiveScreen>:
     name: "addlive"
     ScrollView:
@@ -619,20 +544,10 @@ class TransactionTracker(App):
     def add_dollar_background(self, root):
         try:
             from kivy.graphics import Color, Rectangle
-            tex = None
-            try:
-                if os.path.exists("bg.png"):
-                    from kivy.core.image import Image as CoreImage
-                    tex = CoreImage("bg.png").texture
-            except Exception:
-                tex = None
             for scr in list(root.screens):
                 try:
                     with scr.canvas.before:
-                        if tex is not None:
-                            Color(1,1,1,1); rect = Rectangle(texture=tex, pos=(0,0), size=(2000,4000))
-                        else:
-                            Color(0.02,0.08,0.42,1); rect = Rectangle(pos=(0,0), size=(2000,4000))
+                        Color(0.03,0.03,0.03,1); rect=Rectangle(pos=(0,0),size=(2000,4000))
                     scr.bind(size=lambda w,v,r=rect: setattr(r,"size",v))
                 except Exception:
                     pass
@@ -700,7 +615,7 @@ class TransactionTracker(App):
     def build(self):
         try:
             from kivy.core.window import Window
-            Window.clearcolor = (0.02, 0.08, 0.42, 1)  # dark navy - flag base, white text stays readable
+            Window.clearcolor = (0.03, 0.03, 0.03, 1)  # dark navy - flag base, white text stays readable
             Window.softinput_mode = 'below_target'
             Window.keyboard_anim_args = {'d': 0.2, 't': 'in_out_expo'}
         except Exception:
@@ -917,17 +832,6 @@ class TransactionTracker(App):
         rows = self.cursor.fetchall()
         total = sum(r[1] for r in rows)
         self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live): $" + format(total, ",.2f") + "  |  " + str(len(rows)) + " entries"
-        try:
-            budget=self.get_budget(); ym=date.today().strftime("%Y-%m")
-            mtotal=sum(r[1] for r in rows if str(r[4])[:7]==ym)
-            bh=self.root.get_screen("dashboard").ids.budget_home
-            if budget:
-                pct=int(mtotal/budget*100); score=100 if pct<=70 else 86 if pct<=85 else 72 if pct<=100 else 55
-                bh.text=date.today().strftime("%B")+" Budget  $"+format(budget,",.0f")+"\nSpent $"+format(mtotal,",.0f")+"  |  "+str(pct)+"%  |  Left $"+format(budget-mtotal,",.0f")+"\nHealth Score "+str(score)
-            else:
-                bh.text=date.today().strftime("%B")+" Spent  $"+format(mtotal,",.2f")+"\nTap to set monthly budget in Analytics"
-        except Exception:
-            pass
         if not rows:
             box.add_widget(Label(text="No live entries yet. Tap + Live Entry.", font_size=22, size_hint_y=None, height=44))
             return
