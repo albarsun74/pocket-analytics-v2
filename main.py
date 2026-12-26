@@ -14,6 +14,28 @@ from kivy.uix.filechooser import FileChooserListView
 from kivy.uix.textinput import TextInput
 from kivy.uix.spinner import Spinner
 from kivy.uix.checkbox import CheckBox
+from kivy.properties import ListProperty, NumericProperty
+from kivy.factory import Factory
+from kivy.graphics import Color, RoundedRectangle, Line
+class _Card:
+    bg = ListProperty([0.05,0.05,0.05,1])
+    border = ListProperty([0,0,0,0])
+    radius = NumericProperty(22)
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.background_normal=""; self.background_down=""; self.background_color=(0,0,0,0)
+        with self.canvas.before:
+            self._c=Color(*self.bg); self._r=RoundedRectangle(pos=self.pos,size=self.size,radius=[self.radius])
+            self._bc=Color(*self.border); self._l=Line(rounded_rectangle=(self.x,self.y,self.width,self.height,self.radius),width=1.4)
+        self.bind(pos=self._upd,size=self._upd,bg=self._upd,border=self._upd)
+    def _upd(self,*a):
+        self._c.rgba=self.bg; self._bc.rgba=self.border
+        self._r.pos=self.pos; self._r.size=self.size; self._r.radius=[self.radius]
+        self._l.rounded_rectangle=(self.x,self.y,self.width,self.height,self.radius)
+class CardButton(_Card, Button): pass
+class CardLabel(_Card, Label): pass
+Factory.register('CardButton', cls=CardButton)
+Factory.register('CardLabel', cls=CardLabel)
 DB_NAME = "database.db"
 def today_str():
     return datetime.now().strftime("%Y-%m-%d")
@@ -131,53 +153,133 @@ ScreenManager:
     name: "dashboard"
     BoxLayout:
         orientation: "vertical"
-        padding: 10
-        spacing: 8
-        Label:
-            text: "Pocket Analytics"
-            font_size: 38
-            bold: True
-            size_hint_y: None
-            height: 40
-        Label:
-            text: "Your Money. Your Rules."
-            font_size: 21
-            size_hint_y: None
-            height: 22
-        Label:
-            text: "Jot It. Check It. Keep Every Dollar."
-            font_size: 18
-            size_hint_y: None
-            height: 20
-            text_size: self.width, None
-        Label:
-            id: monthly_expense
-            text: "Total Spent (Live): $0"
-            font_size: 28
-            bold: True
-            size_hint_y: None
-            height: 34
-        Label:
-            text: "Live Recording - money actually spent. Grouped by date."
-            font_size: 18
-            size_hint_y: None
-            height: 20
+        padding: 14
+        spacing: 10
         BoxLayout:
             size_hint_y: None
-            height: 150
+            height: 118
+            spacing: 10
+            CardLabel:
+                text: "$"
+                font_size: "42sp"
+                bold: True
+                size_hint_x: None
+                width: 76
+                bg: 0.05, 0.04, 0.02, 1
+                border: 0.85, 0.65, 0.20, 1
+            Label:
+                text: "Pocket\nAnalytics"
+                font_size: "40sp"
+                bold: True
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+                color: 0.96, 0.78, 0.32, 1
+            CardLabel:
+                text: "!"
+                font_size: "34sp"
+                bold: True
+                size_hint_x: None
+                width: 64
+                bg: 0.05, 0.04, 0.02, 1
+                border: 0.85, 0.65, 0.20, 1
+        Label:
+            text: "Your Money. Your Rules."
+            font_size: "19sp"
+            size_hint_y: None
+            height: 24
+            halign: "left"
+            text_size: self.width, None
+            color: 0.96, 0.82, 0.45, 1
+        CardLabel:
+            id: monthly_expense
+            markup: True
+            text: "Total Spent (Live):\n[b][size=40sp]$0.00[/size][/b]  | 0 entries   [color=22dd77]● LIVE[/color]"
+            font_size: "19sp"
+            halign: "left"
+            valign: "middle"
+            text_size: self.width-36, None
+            padding: 18, 8
+            bg: 0.07, 0.06, 0.03, 1
+            border: 0.85, 0.65, 0.20, 1
+            size_hint_y: None
+            height: 104
+        BoxLayout:
+            size_hint_y: None
+            height: 238
             spacing: 12
-            Button:
-                text: "+ Live Entry"
-                font_size: 24
-                background_color: 0.05, 0.72, 0.38, 1
+            CardButton:
+                id: live_card
+                markup: True
+                text: "+ LIVE ENTRY"
+                font_size: "21sp"
+                bold: True
+                halign: "left"
+                valign: "middle"
+                text_size: self.width-30, None
+                padding: 16, 10
+                bg: 0.02, 0.62, 0.36, 1
                 color: 1, 1, 1, 1
                 on_release: app.go_tab("live")
-            Button:
-                text: "Analytics"
-                font_size: 24
-                background_color: 0.45, 0.16, 0.85, 1
+            CardButton:
+                id: analytics_card
+                markup: True
+                text: "ANALYTICS"
+                font_size: "21sp"
+                bold: True
+                halign: "left"
+                valign: "middle"
+                text_size: self.width-30, None
+                padding: 16, 10
+                bg: 0.42, 0.16, 0.88, 1
                 color: 1, 1, 1, 1
                 on_release: app.go_tab("analytics")
+        CardButton:
+            id: notes_card
+            markup: True
+            text: "Quick Notes  >"
+            font_size: "21sp"
+            bold: True
+            halign: "left"
+            valign: "middle"
+            text_size: self.width-36, None
+            padding: 18, 8
+            color: 0.08, 0.10, 0.20, 1
+            bg: 0.97, 0.96, 0.94, 1
+            size_hint_y: None
+            height: 82
+            on_release: app.go_tab("quicknotes")
+        CardButton:
+            id: refund_card
+            markup: True
+            text: "Refund / Settlement Check  >"
+            font_size: "21sp"
+            bold: True
+            halign: "left"
+            valign: "middle"
+            text_size: self.width-36, None
+            padding: 18, 8
+            color: 0.08, 0.10, 0.20, 1
+            bg: 0.97, 0.96, 0.94, 1
+            size_hint_y: None
+            height: 82
+            on_release: app.show_refund_list()
+        BoxLayout:
+            size_hint_y: None
+            height: 30
+            Label:
+                text: "RECENT ENTRIES"
+                font_size: "19sp"
+                bold: True
+                halign: "left"
+                text_size: self.size
+                color: 0.96, 0.78, 0.32, 1
+            Label:
+                text: "See all >"
+                font_size: "17sp"
+                halign: "right"
+                text_size: self.size
+                color: 0.96, 0.82, 0.45, 1
         ScrollView:
             BoxLayout:
                 id: transaction_list
@@ -212,7 +314,8 @@ ScreenManager:
                 hint_text: "What did you buy? e.g. Milk, Shoes, Medicine"
                 multiline: False
                 write_tab: False
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "live")
@@ -223,7 +326,8 @@ ScreenManager:
                 input_filter: "float"
                 multiline: False
                 write_tab: False
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "live")
@@ -232,7 +336,8 @@ ScreenManager:
                 hint_text: "Location / Store (optional) - e.g. Walmart, DMart, CVS"
                 multiline: False
                 write_tab: False
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "live")
@@ -243,7 +348,8 @@ ScreenManager:
                 input_filter: "int"
                 multiline: False
                 write_tab: False
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "live")
@@ -258,7 +364,8 @@ ScreenManager:
                 id: category
                 text: "Food"
                 values: ["Food", "Clothing", "Pharmacy", "Recreation", "Transport", "Shopping", "Housing", "Health", "Other"]
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 64
             Button:
@@ -287,7 +394,8 @@ ScreenManager:
                 hint_text: "Note (optional) - store, why, receipt?"
                 multiline: True
                 write_tab: False
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 66
             Button:
@@ -343,11 +451,13 @@ ScreenManager:
             spacing: 8
             Button:
                 text: "+ New Quick Note"
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 on_release: app.open_add_note()
             Button:
                 text: "Back to Live"
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 on_release: app.go_back()
 <AddNoteScreen>:
     name: "addnote"
@@ -370,7 +480,8 @@ ScreenManager:
                 hint_text: "What to buy? e.g. Rice 5kg, Notebook"
                 multiline: False
                 write_tab: False
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "note")
@@ -380,7 +491,8 @@ ScreenManager:
                 input_filter: "float"
                 multiline: False
                 write_tab: False
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "note")
@@ -388,7 +500,8 @@ ScreenManager:
                 id: note_category
                 text: "Food"
                 values: ["Food", "Clothing", "Pharmacy", "Recreation", "Transport", "Shopping", "Housing", "Health", "Other"]
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 64
             Button:
@@ -403,7 +516,8 @@ ScreenManager:
                 hint_text: "Reminder - e.g. buy from store, check price"
                 multiline: True
                 write_tab: False
-                font_size: 24
+                font_size: "24sp"
+                bold: True
                 size_hint_y: None
                 height: 76
             Button:
@@ -473,7 +587,8 @@ ScreenManager:
                 Label:
                     id: budget_label
                     text: ""
-                    font_size: 24
+                    font_size: "24sp"
+                bold: True
                     bold: True
                     size_hint_y: None
                     height: self.texture_size[1]
@@ -495,7 +610,8 @@ ScreenManager:
                     text_size: self.width, None
                 Label:
                     text: "Where did money go? This month"
-                    font_size: 24
+                    font_size: "24sp"
+                bold: True
                     bold: True
                     size_hint_y: None
                     height: 26
@@ -595,7 +711,7 @@ class TransactionTracker(App):
         popup.open()
     def add_tab_bars(self, root):
         # Flyer-style bottom tabs on every screen: Home | Live Entry | Notes | Analytics | More
-        tabs = [("Home", "dashboard"), ("+ Live Entry", "live"), ("Notes", "quicknotes"), ("Analytics", "analytics"), ("... More", "more")]
+        tabs = [("⌂\nHome", "dashboard"), ("+\nLive Entry", "live"), ("▤\nNotes", "quicknotes"), ("▥\nAnalytics", "analytics"), ("...\nMore", "more")]
         active_for = {"dashboard": "dashboard", "addlive": "live", "quicknotes": "quicknotes", "addnote": "quicknotes", "analytics": "analytics"}
         for scr in list(root.screens):
             if not scr.children:
@@ -604,7 +720,7 @@ class TransactionTracker(App):
             scr.remove_widget(inner)
             outer = BoxLayout(orientation="vertical")
             outer.add_widget(inner)
-            bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=68, spacing=2, padding=4)
+            bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=76, spacing=2, padding=4)
             # white bar like flyer phone
             try:
                 from kivy.graphics import Color, Rectangle
@@ -616,7 +732,7 @@ class TransactionTracker(App):
                 pass
             for label, name in tabs:
                 is_active = active_for.get(scr.name) == name
-                btn = Button(text=label, font_size=18, halign="center", valign="middle",
+                btn = Button(text=label, font_size=17, bold=True, halign="center", valign="middle",
                              background_normal="", background_down="",
                              background_color=(0.92, 0.95, 1, 1) if is_active else (1, 1, 1, 1),
                              color=(0.05, 0.35, 0.95, 1) if is_active else (0.15, 0.15, 0.20, 1))
@@ -847,7 +963,39 @@ class TransactionTracker(App):
         self.cursor.execute("SELECT id, amount, category, note, date, item_name, refund_check, location, quantity, unit_price FROM transactions ORDER BY date DESC, id DESC")
         rows = self.cursor.fetchall()
         total = sum(r[1] for r in rows)
-        self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live): $" + format(total, ",.2f") + "  |  " + str(len(rows)) + " entries"
+        self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live):\n[b][size=40sp]$" + format(total, ",.2f") + "[/size][/b]  | " + str(len(rows)) + " entries   [color=22dd77]● LIVE[/color]"
+        try:
+            scr=self.root.get_screen("dashboard")
+            # Biggest buy on Live Entry card
+            if rows:
+                big=max(rows,key=lambda r:r[1])
+                scr.ids.live_card.text="[size=19sp]+ LIVE ENTRY[/size]\n\nBiggest buy:\n[b][size=34sp]"+str(big[5] or "Item")+"[/size][/b]\n[b][size=36sp]$"+format(big[1],",.2f")+"[/size][/b]\n\n[size=17sp]Tap to add entry[/size]"
+            else:
+                scr.ids.live_card.text="[size=19sp]+ LIVE ENTRY[/size]\n\n[b][size=30sp]No buys yet[/size][/b]\n\n[size=17sp]Tap to add entry[/size]"
+            # Analytics card: mean/day, safe/day, balance left
+            budget=self.get_budget(); now=date.today(); ym=now.strftime("%Y-%m")
+            mtotal=sum(r[1] for r in rows if str(r[4])[:7]==ym)
+            days_in_month=calendar.monthrange(now.year,now.month)[1]
+            mean_day=mtotal/now.day if now.day else 0
+            days_left=max(1,days_in_month-now.day+1)
+            if budget:
+                left=budget-mtotal; safe=left/days_left
+                scr.ids.analytics_card.text="[size=19sp]ANALYTICS[/size]\n\nMean/day\n[b][size=30sp]$"+format(mean_day,",.2f")+"[/size][/b]\nSafe/day\n[b][size=30sp]$"+format(safe,",.2f")+"[/size][/b]\nBalance left\n[b][size=30sp]$"+format(left,",.2f")+"[/size][/b]"
+            else:
+                scr.ids.analytics_card.text="[size=19sp]ANALYTICS[/size]\n\nMean/day\n[b][size=30sp]$"+format(mean_day,",.2f")+"[/size][/b]\n\n[size=17sp]Set budget for\nsafe/day + balance[/size]"
+            # Refund card: total marked for refund/discount check
+            ref_rows=[r for r in rows if r[6]]
+            ref_total=sum(r[1] for r in ref_rows)
+            scr.ids.refund_card.text="[b]Refund / Settlement Check[/b]  >\n[size=18sp]Total to check: $"+format(ref_total,",.2f")+" ("+str(len(ref_rows))+")[/size]"
+            # Notes card: remind first pending note item
+            try:
+                self.cursor.execute("SELECT item_name FROM quick_notes WHERE done=0 ORDER BY id ASC LIMIT 1")
+                nr=self.cursor.fetchone()
+                scr.ids.notes_card.text=("[b]Quick Notes[/b]  >\n[size=18sp]Reminder: "+str(nr[0])+"[/size]") if nr else "[b]Quick Notes[/b]  >\n[size=18sp]No reminders[/size]"
+            except Exception:
+                pass
+        except Exception as e:
+            print("card update",e)
         if not rows:
             box.add_widget(Label(text="No live entries yet. Tap + Live Entry.", font_size=22, size_hint_y=None, height=44))
             return
