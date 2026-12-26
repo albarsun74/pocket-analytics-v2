@@ -194,12 +194,11 @@ ScreenManager:
         CardLabel:
             id: monthly_expense
             markup: True
-            text: "Total Spent (Live):\n[b][size=40sp]$0.00[/size][/b]  | 0 entries   [color=22dd77]● LIVE[/color]"
+            text: "Total Spent (Live):\n[b][size=40]$0.00[/size][/b]  | 0 entries   [color=22dd77]● LIVE[/color]"
             font_size: "19sp"
             halign: "left"
             valign: "middle"
             text_size: self.width-36, None
-            padding: 18, 8
             bg: 0.07, 0.06, 0.03, 1
             border: 0.85, 0.65, 0.20, 1
             size_hint_y: None
@@ -243,7 +242,6 @@ ScreenManager:
             halign: "left"
             valign: "middle"
             text_size: self.width-36, None
-            padding: 18, 8
             color: 0.08, 0.10, 0.20, 1
             bg: 0.97, 0.96, 0.94, 1
             size_hint_y: None
@@ -258,7 +256,6 @@ ScreenManager:
             halign: "left"
             valign: "middle"
             text_size: self.width-36, None
-            padding: 18, 8
             color: 0.08, 0.10, 0.20, 1
             bg: 0.97, 0.96, 0.94, 1
             size_hint_y: None
@@ -963,15 +960,15 @@ class TransactionTracker(App):
         self.cursor.execute("SELECT id, amount, category, note, date, item_name, refund_check, location, quantity, unit_price FROM transactions ORDER BY date DESC, id DESC")
         rows = self.cursor.fetchall()
         total = sum(r[1] for r in rows)
-        self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live):\n[b][size=40sp]$" + format(total, ",.2f") + "[/size][/b]  | " + str(len(rows)) + " entries   [color=22dd77]● LIVE[/color]"
+        self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live):\n[b][size=40]$" + format(total, ",.2f") + "[/size][/b]  | " + str(len(rows)) + " entries   [color=22dd77]● LIVE[/color]"
         try:
             scr=self.root.get_screen("dashboard")
             # Biggest buy on Live Entry card
             if rows:
                 big=max(rows,key=lambda r:r[1])
-                scr.ids.live_card.text="[size=19sp]+ LIVE ENTRY[/size]\n\nBiggest buy:\n[b][size=34sp]"+str(big[5] or "Item")+"[/size][/b]\n[b][size=36sp]$"+format(big[1],",.2f")+"[/size][/b]\n\n[size=17sp]Tap to add entry[/size]"
+                scr.ids.live_card.text="[size=19]+ LIVE ENTRY[/size]\n\nBiggest buy:\n[b][size=34]"+str(big[5] or "Item")+"[/size][/b]\n[b][size=36]$"+format(big[1],",.2f")+"[/size][/b]\n\n[size=17]Tap to add entry[/size]"
             else:
-                scr.ids.live_card.text="[size=19sp]+ LIVE ENTRY[/size]\n\n[b][size=30sp]No buys yet[/size][/b]\n\n[size=17sp]Tap to add entry[/size]"
+                scr.ids.live_card.text="[size=19]+ LIVE ENTRY[/size]\n\n[b][size=30]No buys yet[/size][/b]\n\n[size=17]Tap to add entry[/size]"
             # Analytics card: mean/day, safe/day, balance left
             budget=self.get_budget(); now=date.today(); ym=now.strftime("%Y-%m")
             mtotal=sum(r[1] for r in rows if str(r[4])[:7]==ym)
@@ -980,18 +977,18 @@ class TransactionTracker(App):
             days_left=max(1,days_in_month-now.day+1)
             if budget:
                 left=budget-mtotal; safe=left/days_left
-                scr.ids.analytics_card.text="[size=19sp]ANALYTICS[/size]\n\nMean/day\n[b][size=30sp]$"+format(mean_day,",.2f")+"[/size][/b]\nSafe/day\n[b][size=30sp]$"+format(safe,",.2f")+"[/size][/b]\nBalance left\n[b][size=30sp]$"+format(left,",.2f")+"[/size][/b]"
+                scr.ids.analytics_card.text="[size=19]ANALYTICS[/size]\n\nMean/day\n[b][size=30]$"+format(mean_day,",.2f")+"[/size][/b]\nSafe/day\n[b][size=30]$"+format(safe,",.2f")+"[/size][/b]\nBalance left\n[b][size=30]$"+format(left,",.2f")+"[/size][/b]"
             else:
-                scr.ids.analytics_card.text="[size=19sp]ANALYTICS[/size]\n\nMean/day\n[b][size=30sp]$"+format(mean_day,",.2f")+"[/size][/b]\n\n[size=17sp]Set budget for\nsafe/day + balance[/size]"
+                scr.ids.analytics_card.text="[size=19]ANALYTICS[/size]\n\nMean/day\n[b][size=30]$"+format(mean_day,",.2f")+"[/size][/b]\n\n[size=17]Set budget for\nsafe/day + balance[/size]"
             # Refund card: total marked for refund/discount check
             ref_rows=[r for r in rows if r[6]]
             ref_total=sum(r[1] for r in ref_rows)
-            scr.ids.refund_card.text="[b]Refund / Settlement Check[/b]  >\n[size=18sp]Total to check: $"+format(ref_total,",.2f")+" ("+str(len(ref_rows))+")[/size]"
+            scr.ids.refund_card.text="[b]Refund / Settlement Check[/b]  >\n[size=18]Total to check: $"+format(ref_total,",.2f")+" ("+str(len(ref_rows))+")[/size]"
             # Notes card: remind first pending note item
             try:
                 self.cursor.execute("SELECT item_name FROM quick_notes WHERE done=0 ORDER BY id ASC LIMIT 1")
                 nr=self.cursor.fetchone()
-                scr.ids.notes_card.text=("[b]Quick Notes[/b]  >\n[size=18sp]Reminder: "+str(nr[0])+"[/size]") if nr else "[b]Quick Notes[/b]  >\n[size=18sp]No reminders[/size]"
+                scr.ids.notes_card.text=("[b]Quick Notes[/b]  >\n[size=18]Reminder: "+str(nr[0])+"[/size]") if nr else "[b]Quick Notes[/b]  >\n[size=18]No reminders[/size]"
             except Exception:
                 pass
         except Exception as e:
