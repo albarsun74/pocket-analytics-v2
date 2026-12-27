@@ -168,13 +168,6 @@ ScreenManager:
                     font_size: 19
                     size_hint_y: None
                     height: 23
-            Image:
-                source: "ring.png"
-                pos_hint: {"x": 0, "top": 1}
-                size_hint: None, None
-                size: 56, 56
-                allow_stretch: True
-                keep_ratio: True
             Label:
                 id: today_label
                 text: ""
@@ -187,38 +180,35 @@ ScreenManager:
                 pos_hint: {"x": 0, "top": 0.52}
                 size_hint: None, None
                 size: 118, 42
-            Image:
-                source: "specs.png"
-                pos_hint: {"right": 1, "top": 1}
-                size_hint: None, None
-                size: 104, 42
-                allow_stretch: True
-                keep_ratio: True
         BoxLayout:
             orientation: "horizontal"
             size_hint_y: None
-            height: 348
+            height: 300
             spacing: 8
-            CutButton:
+            Button:
                 id: priority_box
                 text: "TOP PRIORITY"
                 markup: True
                 halign: "left"
-                valign: "top"
-                text_size: self.width - 20, None
                 padding: 12, 12
-                fill: 0.05, 0.72, 0.32, 1
+                background_normal: ""
+                background_down: ""
+                background_color: 0.05, 0.72, 0.32, 1
                 color: 1, 1, 1, 1
+                valign: "middle"
+                text_size: self.width - 20, self.height - 16
                 on_release: app.open_add_live()
-            CutButton:
+            Button:
                 id: analytics_box
                 text: "ANALYTICS"
                 markup: True
                 halign: "left"
-                valign: "top"
-                text_size: self.width - 20, None
+                valign: "middle"
+                text_size: self.width - 20, self.height - 16
                 padding: 12, 12
-                fill: 0.82, 0.84, 0.88, 1
+                background_normal: ""
+                background_down: ""
+                background_color: 0.42, 0.16, 0.78, 1
                 color: 1, 1, 1, 1
                 on_release: app.go_tab("analytics")
         ScrollView:
@@ -1071,22 +1061,19 @@ class TransactionTracker(App):
                 d.ids.priority_box.text = ("[size=18][color=000000][b]TOP PRIORITY[/b][/color][/size]\n\n"
                     "[size=34][color=ffffff][b]P" + str(int(top[2] or 3)) + "[/b][/color] [color=ffff00][b]" + esc(top[0] or "Note") + "[/b][/color][/size]\n\n"
                     "[size=20][color=000000][b]Visit first:[/b][/color][/size]\n[size=24][color=ffffff][b]" + esc(top[1] or "Store not set") + "[/b][/color][/size]\n\n\n"
-                    "[size=21][bgcolor=ffffff][color=065f2a][b]  + Live Entry  [/b][/color][/bgcolor][/size]")
+                    "[size=21][color=ffffff][b]+ Live Entry[/b][/color][/size]")
             else:
                 d.ids.priority_box.text = ("[size=18][color=000000][b]TOP PRIORITY[/b][/color][/size]\n\n"
                     "[size=30][color=ffffff][b]No[/b][/color] [color=ffff00][b]reminder[/b][/color][/size]\n\n"
                     "[size=20][color=000000][b]Add a Quick Note[/b][/color][/size]\n[size=20][color=ffffff]P1 = visit first[/color][/size]\n\n\n"
-                    "[size=21][bgcolor=ffffff][color=065f2a][b]  + Live Entry  [/b][/color][/bgcolor][/size]")
-            rec = ", ".join([esc(n) + " " + t.lower() for c, n, t in m["recurring"][:2]]) or "Not enough data yet"
-            bal = ("$" + format(m["left"], ",.0f")) if m["budget"] else "Set budget"
-            d.ids.analytics_box.text = ("[size=19][color=4b0082][b]Balance left[/b][/color][/size]\n[size=38][color=000000][b]" + bal + "[/b][/color][/size]\n\n"
-                "[size=20][color=006400]Mean/day[/color]  [color=000000][b]$" + format(m["mean_day"], ",.2f") + "[/b][/color][/size]\n"
-                "[size=20][color=006400]Safe/day[/color]  [color=000000][b]$" + format(m["safe_day"], ",.2f") + "[/b][/color][/size]\n\n"
-                "[size=19][color=4b0082][b]Recurring:[/b][/color] [color=000000]" + rec + "[/color][/size]\n\n"
-                "[size=19][color=4b0082][b]Expected less buy next 3 days:[/b][/color][/size]\n"
-                "[size=20][color=000000]Low priority total [b]$" + format(m["low1"]+m["low2"], ",.0f") + "[/b][/color][/size]\n"
-                "[size=20][color=006400]Level 1 (P4) $" + format(m["low1"], ",.0f") + "[/color][/size]\n"
-                "[size=20][color=c2185b]Level 2 (P5) $" + format(m["low2"], ",.0f") + "[/color][/size]")
+                    "[size=21][color=ffffff][b]+ Live Entry[/b][/color][/size]")
+            bal = "$" + format(m["left"] if m["budget"] else 0, ",.0f")
+            d.ids.analytics_box.text = ("[size=19][color=ffffff][b]Balance left[/b][/color][/size]\n[size=36][color=ffff00][b]" + bal + "[/b][/color][/size]\n\n"
+                "[size=20][color=ffffff]Safe mean/day[/color]\n[color=ffff00][b]$" + format(m["safe_day"], ",.2f") + "[/b][/color][/size]\n\n"
+                "[size=19][color=ffffff][b]Expected less buy[/b][/color][/size]\n"
+                "[size=19][color=ffffff]next 3 days: [b]$" + format(m["low1"]+m["low2"], ",.0f") + "[/b][/color][/size]\n"
+                "[size=19][color=ccffcc]Level 1 (P4) $" + format(m["low1"], ",.0f") + "[/color][/size]\n"
+                "[size=19][color=ffccdd]Level 2 (P5) $" + format(m["low2"], ",.0f") + "[/color][/size]")
         except Exception:
             pass
     def load_live(self):
@@ -1476,6 +1463,14 @@ class TransactionTracker(App):
         self.cursor.execute("INSERT OR REPLACE INTO settings (key,value) VALUES ('monthly_budget',?)",(str(val),))
         self.conn.commit(); self.load_analytics()
     def load_analytics(self):
+        try:
+            self._load_analytics()
+        except Exception as e:
+            try:
+                self.root.get_screen("analytics").ids.insights_label.text = "Analytics error: " + str(e)
+            except Exception:
+                pass
+    def _load_analytics(self):
         a=self.root.get_screen("analytics")
         budget=self.get_budget()
         if budget and not a.ids.budget_input.text: a.ids.budget_input.text=str(int(budget)) if budget==int(budget) else str(budget)
@@ -1513,7 +1508,7 @@ class TransactionTracker(App):
         # Pie by category, this month
         from collections import defaultdict
         by=defaultdict(float)
-        for amt,cat,dstr,ref in rows: by[str(cat or "Other")]+=float(amt or 0)
+        for amt,cat,dstr,ref,*_rest in rows: by[str(cat or "Other")]+=float(amt or 0)
         colors=[(0.20,0.55,0.95),(0.95,0.45,0.20),(0.25,0.80,0.45),(0.90,0.75,0.20),(0.70,0.35,0.90),(0.20,0.80,0.85),(0.95,0.35,0.55),(0.60,0.60,0.60),(0.45,0.30,0.20)]
         data=[(k,v,colors[i%len(colors)]) for i,(k,v) in enumerate(sorted(by.items(),key=lambda x:-x[1])) if v>0]
         a.ids.pie_box.clear_widgets(); pie=PieChart(size_hint=(1,1)); pie.set_data(data); a.ids.pie_box.add_widget(pie)
