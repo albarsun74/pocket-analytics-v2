@@ -133,51 +133,73 @@ ScreenManager:
         orientation: "vertical"
         padding: 10
         spacing: 8
-        BoxLayout:
-            orientation: "horizontal"
+        FloatLayout:
             size_hint_y: None
-            height: 46
-            spacing: 6
+            height: 122
+            BoxLayout:
+                orientation: "vertical"
+                pos_hint: {"x": 0, "top": 1}
+                size_hint: 1, 1
+                spacing: 2
+                Label:
+                    text: "Pocket Analytics"
+                    color: 0.25, 0.95, 0.35, 1
+                    font_size: 36
+                    bold: True
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+                    size_hint_y: None
+                    height: 44
+                Label:
+                    text: "Your Money. Your Rules."
+                    color: 1, 1, 1, 1
+                    font_size: 23
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+                    size_hint_y: None
+                    height: 26
+                Label:
+                    text: "Jot It. Check It. Keep Every Dollar."
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+                    font_size: 19
+                    size_hint_y: None
+                    height: 23
+            Image:
+                source: "ring.png"
+                pos_hint: {"x": 0, "top": 1}
+                size_hint: None, None
+                size: 56, 56
+                allow_stretch: True
+                keep_ratio: True
             Label:
+                id: today_label
                 text: ""
-            Label:
-                text: "$\u20ac"
-                color: 0.25, 0.95, 0.35, 1
-                font_size: 36
+                color: 0.78, 0.68, 1, 1
+                font_size: 15
                 bold: True
-                size_hint_x: None
-                width: 64
-            Label:
-                text: "Pocket Analytics"
-                color: 0.25, 0.95, 0.35, 1
-                font_size: 34
-                bold: True
-                size_hint_x: None
-                width: 292
                 halign: "left"
-                valign: "middle"
-                text_size: self.size
-            Label:
-                text: ""
-        Label:
-            text: "Your Money. Your Rules."
-            color: 1, 1, 1, 1
-            font_size: 23
-            halign: "center"
-            size_hint_y: None
-            height: 24
-        Label:
-            text: "Jot It. Check It. Keep Every Dollar."
-            halign: "center"
-            font_size: 19
-            size_hint_y: None
-            height: 21
+                valign: "top"
+                text_size: 118, None
+                pos_hint: {"x": 0, "top": 0.52}
+                size_hint: None, None
+                size: 118, 42
+            Image:
+                source: "specs.png"
+                pos_hint: {"right": 1, "top": 1}
+                size_hint: None, None
+                size: 104, 42
+                allow_stretch: True
+                keep_ratio: True
         BoxLayout:
             orientation: "horizontal"
             size_hint_y: None
-            height: 302
+            height: 348
             spacing: 8
-            Button:
+            CutButton:
                 id: priority_box
                 text: "TOP PRIORITY"
                 markup: True
@@ -185,10 +207,10 @@ ScreenManager:
                 valign: "top"
                 text_size: self.width - 20, None
                 padding: 12, 12
-                background_color: 0.05, 0.72, 0.32, 1
+                fill: 0.05, 0.72, 0.32, 1
                 color: 1, 1, 1, 1
                 on_release: app.open_add_live()
-            Button:
+            CutButton:
                 id: analytics_box
                 text: "ANALYTICS"
                 markup: True
@@ -196,7 +218,7 @@ ScreenManager:
                 valign: "top"
                 text_size: self.width - 20, None
                 padding: 12, 12
-                background_color: 0.42, 0.16, 0.78, 1
+                fill: 0.82, 0.84, 0.88, 1
                 color: 1, 1, 1, 1
                 on_release: app.go_tab("analytics")
         ScrollView:
@@ -643,6 +665,29 @@ ScreenManager:
 """
 
 from kivy.uix.widget import Widget
+def esc(t):
+    return str(t or "").replace("&", "&amp;").replace("[", "(").replace("]", ")")
+class CutButton(Button):
+    fill = (0.05, 0.72, 0.32, 1)
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.background_normal = ""; self.background_down = ""; self.background_color = (0,0,0,0)
+        self.bind(pos=self._draw, size=self._draw)
+    def _draw(self, *a):
+        try:
+            from kivy.graphics import Color, Line, Polygon
+            self.canvas.before.clear()
+            x, y, w, h, c = self.x, self.y, self.width, self.height, 20
+            pts = [x+c,y, x+w-c,y, x+w,y+c, x+w,y+h-c, x+w-c,y+h, x+c,y+h, x,y+h-c, x,y+c]
+            with self.canvas.before:
+                Color(*self.fill); Polygon(points=pts)
+                Color(0.85,0.87,0.90,1); Line(points=pts+[pts[0],pts[1]], width=1.6)
+        except Exception:
+            pass
+try:
+    from kivy.factory import Factory; Factory.register("CutButton", cls=CutButton)
+except Exception:
+    pass
 class PieChart(Widget):
     # data = [(label, value, (r,g,b)), ...]  drawn with Kivy canvas, no matplotlib
     def __init__(self, **kw):
@@ -999,32 +1044,49 @@ class TransactionTracker(App):
                 recurring.append((len(ds), v["name"], tag))
         recurring.sort(reverse=True)
         try:
-            self.cursor.execute("SELECT priority FROM quick_notes")
-            pri = [int(r[0] or 3) for r in self.cursor.fetchall()]
+            self.cursor.execute("SELECT priority, expected_amount FROM quick_notes")
+            qrows = self.cursor.fetchall()
+            pri = [int(r[0] or 3) for r in qrows]
+            low1 = sum(float(r[1] or 0) for r in qrows if int(r[0] or 3) == 4)
+            low2 = sum(float(r[1] or 0) for r in qrows if int(r[0] or 3) == 5)
         except Exception:
-            pri = []
+            pri = []; low1 = 0; low2 = 0
         low = sum(1 for p in pri if p >= 4)
         return {"rows": rows, "total": total, "count": count, "budget": budget, "left": left,
                 "mean_day": mean_day, "safe_day": safe_day, "different": len(items),
-                "recurring": recurring[:3], "low": low, "days": days, "day": now.day}
+                "recurring": recurring[:3], "low": low, "low1": low1, "low2": low2, "days": days, "day": now.day}
     def update_home_boxes(self):
         try:
             d = self.root.get_screen("dashboard"); m = self.month_summary()
+            try:
+                d.ids.today_label.text = date.today().strftime("%A,\n%b %d, %Y")
+            except Exception:
+                pass
             try:
                 self.cursor.execute("SELECT item_name, location, priority FROM quick_notes ORDER BY COALESCE(priority,3) ASC, date ASC, id ASC LIMIT 1")
                 top = self.cursor.fetchone()
             except Exception:
                 top = None
             if top:
-                d.ids.priority_box.text = "[size=19][b]TOP PRIORITY[/b][/size]\n\n[size=40][b]P" + str(int(top[2] or 3)) + " " + str(top[0] or "Note") + "[/b][/size]\n\n[size=22]Visit first:\n[b]" + str(top[1] or "Store not set") + "[/b][/size]\n\n[size=22][b]+ Live Entry[/b][/size]"
+                d.ids.priority_box.text = ("[size=18][color=000000][b]TOP PRIORITY[/b][/color][/size]\n\n"
+                    "[size=34][color=ffffff][b]P" + str(int(top[2] or 3)) + "[/b][/color] [color=ffff00][b]" + esc(top[0] or "Note") + "[/b][/color][/size]\n\n"
+                    "[size=20][color=000000][b]Visit first:[/b][/color][/size]\n[size=24][color=ffffff][b]" + esc(top[1] or "Store not set") + "[/b][/color][/size]\n\n\n"
+                    "[size=21][bgcolor=ffffff][color=065f2a][b]  + Live Entry  [/b][/color][/bgcolor][/size]")
             else:
-                d.ids.priority_box.text = "[size=19][b]TOP PRIORITY[/b][/size]\n\n[size=34][b]No reminder[/b][/size]\n\n[size=22]Add a Quick Note\nP1 = visit first[/size]\n\n[size=22][b]+ Live Entry[/b][/size]"
-            rec = ", ".join([n + " " + t.lower() for c, n, t in m["recurring"][:2]]) or "Not enough data yet"
-            d.ids.analytics_box.text = ("[size=19][b]ANALYTICS[/b][/size]\n[size=20]Balance left[/size]\n[size=40][b]$" + format(m["left"], ",.0f") + "[/b][/size]\n"
-                "[size=20]Mean/day  [b]$" + format(m["mean_day"], ",.2f") + "[/b]   Safe/day  [b]$" + format(m["safe_day"], ",.2f") + "[/b][/size]\n"
-                "[size=20]" + str(m["count"]) + " entries  |  " + str(m["different"]) + " different items[/size]\n"
-                "[size=19]Recurring: " + rec + "[/size]\n"
-                "[size=19]Expected less buy next 3 days:\n" + str(m["low"]) + " low priority notes[/size]")
+                d.ids.priority_box.text = ("[size=18][color=000000][b]TOP PRIORITY[/b][/color][/size]\n\n"
+                    "[size=30][color=ffffff][b]No[/b][/color] [color=ffff00][b]reminder[/b][/color][/size]\n\n"
+                    "[size=20][color=000000][b]Add a Quick Note[/b][/color][/size]\n[size=20][color=ffffff]P1 = visit first[/color][/size]\n\n\n"
+                    "[size=21][bgcolor=ffffff][color=065f2a][b]  + Live Entry  [/b][/color][/bgcolor][/size]")
+            rec = ", ".join([esc(n) + " " + t.lower() for c, n, t in m["recurring"][:2]]) or "Not enough data yet"
+            bal = ("$" + format(m["left"], ",.0f")) if m["budget"] else "Set budget"
+            d.ids.analytics_box.text = ("[size=19][color=4b0082][b]Balance left[/b][/color][/size]\n[size=38][color=000000][b]" + bal + "[/b][/color][/size]\n\n"
+                "[size=20][color=006400]Mean/day[/color]  [color=000000][b]$" + format(m["mean_day"], ",.2f") + "[/b][/color][/size]\n"
+                "[size=20][color=006400]Safe/day[/color]  [color=000000][b]$" + format(m["safe_day"], ",.2f") + "[/b][/color][/size]\n\n"
+                "[size=19][color=4b0082][b]Recurring:[/b][/color] [color=000000]" + rec + "[/color][/size]\n\n"
+                "[size=19][color=4b0082][b]Expected less buy next 3 days:[/b][/color][/size]\n"
+                "[size=20][color=000000]Low priority total [b]$" + format(m["low1"]+m["low2"], ",.0f") + "[/b][/color][/size]\n"
+                "[size=20][color=006400]Level 1 (P4) $" + format(m["low1"], ",.0f") + "[/color][/size]\n"
+                "[size=20][color=c2185b]Level 2 (P5) $" + format(m["low2"], ",.0f") + "[/color][/size]")
         except Exception:
             pass
     def load_live(self):
@@ -1066,16 +1128,16 @@ class TransactionTracker(App):
                     breakdown = " (" + str(qty_v) + " x $" + format(unit_v, ",.2f") + ")"
                 else:
                     breakdown = ""
-                row_box = BoxLayout(orientation="vertical", size_hint_y=None, height=78, spacing=2)
-                main_txt = str(item or "Untitled") + qty_txt + "  -  $" + format(amount, ",.2f") + breakdown + "  |  " + str(category or "Other") + loc_txt + refund_txt
-                lbl = Label(text=main_txt, font_size=22, halign="left", valign="middle", size_hint_y=None, height=28)
+                row_box = BoxLayout(orientation="vertical", size_hint_y=None, height=126 if note else 104, spacing=3)
+                main_txt = str(item or "Untitled") + qty_txt + "  -  $" + format(amount, ",.2f") + breakdown + "\n" + str(category or "Other") + loc_txt + refund_txt
+                lbl = Label(text=main_txt, font_size=21, halign="left", valign="top", size_hint_y=None, height=52)
                 lbl.text_size = (self.root.width-30, None)
                 row_box.add_widget(lbl)
                 if note:
-                    nlbl = Label(text=note, font_size=19, halign="left", valign="middle", size_hint_y=None, height=20)
+                    nlbl = Label(text=note, font_size=19, halign="left", valign="top", size_hint_y=None, height=22)
                     nlbl.text_size = (self.root.width-30, None)
                     row_box.add_widget(nlbl)
-                btn_row = BoxLayout(size_hint_y=None, height=28, spacing=8)
+                btn_row = BoxLayout(size_hint_y=None, height=36, spacing=8)
                 e = Button(text="Edit", font_size=19); d = Button(text="Delete", font_size=19)
                 e.bind(on_release=lambda x, rid=row_id: self.edit_live(rid))
                 d.bind(on_release=lambda x, rid=row_id: self.delete_live(rid))
@@ -1444,7 +1506,7 @@ class TransactionTracker(App):
         a.ids.items_card.text="[size=18]Different Items[/size]\n[size=30][b]" + str(m["different"]) + "[/b][/size]"
         rec_lines = ["[b]Recurring Behaviour[/b]"]
         for c, n, t in m["recurring"]:
-            rec_lines.append(n + " - " + t)
+            rec_lines.append(esc(n) + " - " + t)
         if not m["recurring"]: rec_lines.append("Buy same item on 2+ days to see pattern")
         rec_lines.append("Expected less buy next few days: " + str(m["low"]) + " notes are Priority 4-5, can wait.")
         a.ids.recurring_label.text = "\n".join(rec_lines)
@@ -1456,7 +1518,7 @@ class TransactionTracker(App):
         data=[(k,v,colors[i%len(colors)]) for i,(k,v) in enumerate(sorted(by.items(),key=lambda x:-x[1])) if v>0]
         a.ids.pie_box.clear_widgets(); pie=PieChart(size_hint=(1,1)); pie.set_data(data); a.ids.pie_box.add_widget(pie)
         def hexcol(c): return "%02x%02x%02x" % (int(c[0]*255), int(c[1]*255), int(c[2]*255))
-        a.ids.pie_legend.text="\n".join([("[color=" + hexcol(c) + "]\u25cf[/color] " + str(k).replace("[","(").replace("]",")") + ": $" + format(v, ",.2f") + (" (" + format(v/total*100, ".1f") + "%)" if total else "")) for k,v,c in data]) or "No spending this month yet."
+        a.ids.pie_legend.text="\n".join([("[color=" + hexcol(c) + "]\u25cf[/color] " + esc(k) + ": $" + format(v, ",.2f") + (" (" + format(v/total*100, ".1f") + "%)" if total else "")) for k,v,c in data]) or "No spending this month yet."
         refund=sum(1 for r in rows if r[3])
         a.ids.insights_label.text=f"- Biggest: {max(by,key=by.get) if by else '-'}\n- Entries kept for refund check: {refund}"
 
