@@ -14,28 +14,6 @@ from kivy.uix.filechooser import FileChooserListView
 from kivy.uix.textinput import TextInput
 from kivy.uix.spinner import Spinner
 from kivy.uix.checkbox import CheckBox
-from kivy.properties import ListProperty, NumericProperty
-from kivy.factory import Factory
-from kivy.graphics import Color, RoundedRectangle, Line
-class _Card:
-    bg = ListProperty([0.05,0.05,0.05,1])
-    border = ListProperty([0,0,0,0])
-    radius = NumericProperty(22)
-    def __init__(self, **kw):
-        super().__init__(**kw)
-        self.background_normal=""; self.background_down=""; self.background_color=(0,0,0,0)
-        with self.canvas.before:
-            self._c=Color(*self.bg); self._r=RoundedRectangle(pos=self.pos,size=self.size,radius=[self.radius])
-            self._bc=Color(*self.border); self._l=Line(rounded_rectangle=(self.x,self.y,self.width,self.height,self.radius),width=1.4)
-        self.bind(pos=self._upd,size=self._upd,bg=self._upd,border=self._upd)
-    def _upd(self,*a):
-        self._c.rgba=self.bg; self._bc.rgba=self.border
-        self._r.pos=self.pos; self._r.size=self.size; self._r.radius=[self.radius]
-        self._l.rounded_rectangle=(self.x,self.y,self.width,self.height,self.radius)
-class CardButton(_Card, Button): pass
-class CardLabel(_Card, Label): pass
-Factory.register('CardButton', cls=CardButton)
-Factory.register('CardLabel', cls=CardLabel)
 DB_NAME = "database.db"
 def today_str():
     return datetime.now().strftime("%Y-%m-%d")
@@ -153,130 +131,74 @@ ScreenManager:
     name: "dashboard"
     BoxLayout:
         orientation: "vertical"
-        padding: 14
-        spacing: 10
+        padding: 10
+        spacing: 8
         BoxLayout:
+            orientation: "horizontal"
             size_hint_y: None
-            height: 118
-            spacing: 10
-            CardLabel:
-                text: "$"
-                font_size: "42sp"
-                bold: True
-                size_hint_x: None
-                width: 76
-                bg: 0.05, 0.04, 0.02, 1
-                border: 0.85, 0.65, 0.20, 1
+            height: 46
+            spacing: 6
             Label:
-                text: "Pocket\nAnalytics"
-                font_size: "40sp"
-                bold: True
-                halign: "left"
-                valign: "middle"
-                text_size: self.size
-                color: 0.96, 0.78, 0.32, 1
-            CardLabel:
-                text: "!"
-                font_size: "34sp"
+                text: ""
+            Label:
+                text: "$\u20ac"
+                color: 0.25, 0.95, 0.35, 1
+                font_size: 36
                 bold: True
                 size_hint_x: None
                 width: 64
-                bg: 0.05, 0.04, 0.02, 1
-                border: 0.85, 0.65, 0.20, 1
+            Label:
+                text: "Pocket Analytics"
+                color: 0.25, 0.95, 0.35, 1
+                font_size: 34
+                bold: True
+                size_hint_x: None
+                width: 292
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+            Label:
+                text: ""
         Label:
             text: "Your Money. Your Rules."
-            font_size: "19sp"
+            color: 1, 1, 1, 1
+            font_size: 23
+            halign: "center"
             size_hint_y: None
             height: 24
-            halign: "left"
-            text_size: self.width, None
-            color: 0.96, 0.82, 0.45, 1
-        CardLabel:
-            id: monthly_expense
-            markup: True
-            text: "Total Spent (Live):\n[b][size=40]$0.00[/size][/b]  | 0 entries   [color=22dd77]● LIVE[/color]"
-            font_size: "19sp"
-            halign: "left"
-            valign: "middle"
-            text_size: self.width-36, None
-            bg: 0.07, 0.06, 0.03, 1
-            border: 0.85, 0.65, 0.20, 1
+        Label:
+            text: "Jot It. Check It. Keep Every Dollar."
+            halign: "center"
+            font_size: 19
             size_hint_y: None
-            height: 104
+            height: 21
         BoxLayout:
+            orientation: "horizontal"
             size_hint_y: None
-            height: 238
-            spacing: 12
-            CardButton:
-                id: live_card
+            height: 302
+            spacing: 8
+            Button:
+                id: priority_box
+                text: "TOP PRIORITY"
                 markup: True
-                text: "+ LIVE ENTRY"
-                font_size: "21sp"
-                bold: True
                 halign: "left"
-                valign: "middle"
-                text_size: self.width-30, None
-                padding: 16, 10
-                bg: 0.02, 0.62, 0.36, 1
+                valign: "top"
+                text_size: self.width - 20, None
+                padding: 12, 12
+                background_color: 0.05, 0.72, 0.32, 1
                 color: 1, 1, 1, 1
-                on_release: app.go_tab("live")
-            CardButton:
-                id: analytics_card
-                markup: True
+                on_release: app.open_add_live()
+            Button:
+                id: analytics_box
                 text: "ANALYTICS"
-                font_size: "21sp"
-                bold: True
+                markup: True
                 halign: "left"
-                valign: "middle"
-                text_size: self.width-30, None
-                padding: 16, 10
-                bg: 0.42, 0.16, 0.88, 1
+                valign: "top"
+                text_size: self.width - 20, None
+                padding: 12, 12
+                background_color: 0.42, 0.16, 0.78, 1
                 color: 1, 1, 1, 1
                 on_release: app.go_tab("analytics")
-        CardButton:
-            id: notes_card
-            markup: True
-            text: "Quick Notes  >"
-            font_size: "21sp"
-            bold: True
-            halign: "left"
-            valign: "middle"
-            text_size: self.width-36, None
-            color: 0.08, 0.10, 0.20, 1
-            bg: 0.97, 0.96, 0.94, 1
-            size_hint_y: None
-            height: 82
-            on_release: app.go_tab("quicknotes")
-        CardButton:
-            id: refund_card
-            markup: True
-            text: "Refund / Settlement Check  >"
-            font_size: "21sp"
-            bold: True
-            halign: "left"
-            valign: "middle"
-            text_size: self.width-36, None
-            color: 0.08, 0.10, 0.20, 1
-            bg: 0.97, 0.96, 0.94, 1
-            size_hint_y: None
-            height: 82
-            on_release: app.show_refund_list()
-        BoxLayout:
-            size_hint_y: None
-            height: 30
-            Label:
-                text: "RECENT ENTRIES"
-                font_size: "19sp"
-                bold: True
-                halign: "left"
-                text_size: self.size
-                color: 0.96, 0.78, 0.32, 1
-            Label:
-                text: "See all >"
-                font_size: "17sp"
-                halign: "right"
-                text_size: self.size
-                color: 0.96, 0.82, 0.45, 1
         ScrollView:
             BoxLayout:
                 id: transaction_list
@@ -311,8 +233,7 @@ ScreenManager:
                 hint_text: "What did you buy? e.g. Milk, Shoes, Medicine"
                 multiline: False
                 write_tab: False
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "live")
@@ -323,8 +244,7 @@ ScreenManager:
                 input_filter: "float"
                 multiline: False
                 write_tab: False
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "live")
@@ -333,8 +253,7 @@ ScreenManager:
                 hint_text: "Location / Store (optional) - e.g. Walmart, DMart, CVS"
                 multiline: False
                 write_tab: False
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "live")
@@ -345,8 +264,7 @@ ScreenManager:
                 input_filter: "int"
                 multiline: False
                 write_tab: False
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "live")
@@ -361,8 +279,7 @@ ScreenManager:
                 id: category
                 text: "Food"
                 values: ["Food", "Clothing", "Pharmacy", "Recreation", "Transport", "Shopping", "Housing", "Health", "Other"]
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 64
             Button:
@@ -391,8 +308,7 @@ ScreenManager:
                 hint_text: "Note (optional) - store, why, receipt?"
                 multiline: True
                 write_tab: False
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 66
             Button:
@@ -448,13 +364,11 @@ ScreenManager:
             spacing: 8
             Button:
                 text: "+ New Quick Note"
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 on_release: app.open_add_note()
             Button:
                 text: "Back to Live"
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 on_release: app.go_back()
 <AddNoteScreen>:
     name: "addnote"
@@ -477,8 +391,7 @@ ScreenManager:
                 hint_text: "What to buy? e.g. Rice 5kg, Notebook"
                 multiline: False
                 write_tab: False
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "note")
@@ -488,8 +401,7 @@ ScreenManager:
                 input_filter: "float"
                 multiline: False
                 write_tab: False
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 64
                 on_text_validate: app.focus_next(self, "note")
@@ -497,10 +409,55 @@ ScreenManager:
                 id: note_category
                 text: "Food"
                 values: ["Food", "Clothing", "Pharmacy", "Recreation", "Transport", "Shopping", "Housing", "Health", "Other"]
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 64
+            TextInput:
+                id: note_location
+                hint_text: "Store / Location - e.g. Phase 3 Gali Dwarka"
+                multiline: False
+                write_tab: False
+                font_size: 24
+                size_hint_y: None
+                height: 64
+            Label:
+                text: "Priority - P1 first, P5 can wait"
+                font_size: 21
+                bold: True
+                halign: "left"
+                size_hint_y: None
+                height: 24
+                text_size: self.width, None
+            BoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: 58
+                spacing: 6
+                Button:
+                    id: p1
+                    text: "P1"
+                    font_size: 24
+                    on_release: app.set_priority(1)
+                Button:
+                    id: p2
+                    text: "P2"
+                    font_size: 24
+                    on_release: app.set_priority(2)
+                Button:
+                    id: p3
+                    text: "P3"
+                    font_size: 24
+                    on_release: app.set_priority(3)
+                Button:
+                    id: p4
+                    text: "P4"
+                    font_size: 24
+                    on_release: app.set_priority(4)
+                Button:
+                    id: p5
+                    text: "P5"
+                    font_size: 24
+                    on_release: app.set_priority(5)
             Button:
                 id: note_date_btn
                 text: "Date: Today - tap to pick from calendar"
@@ -513,8 +470,7 @@ ScreenManager:
                 hint_text: "Reminder - e.g. buy from store, check price"
                 multiline: True
                 write_tab: False
-                font_size: "24sp"
-                bold: True
+                font_size: 24
                 size_hint_y: None
                 height: 76
             Button:
@@ -541,11 +497,6 @@ ScreenManager:
             bold: True
             size_hint_y: None
             height: 36
-        Label:
-            text: "Live only. Quick Notes are NOT counted."
-            font_size: 20
-            size_hint_y: None
-            height: 20
         ScrollView:
             BoxLayout:
                 orientation: "vertical"
@@ -584,12 +535,53 @@ ScreenManager:
                 Label:
                     id: budget_label
                     text: ""
-                    font_size: "24sp"
-                bold: True
+                    font_size: 24
                     bold: True
                     size_hint_y: None
                     height: self.texture_size[1]
                     text_size: self.width, None
+                Label:
+                    id: balance_label
+                    text: ""
+                    markup: True
+                    halign: "center"
+                    font_size: 24
+                    size_hint_y: None
+                    height: self.texture_size[1]
+                    text_size: self.width, None
+                BoxLayout:
+                    orientation: "horizontal"
+                    size_hint_y: None
+                    height: 88
+                    spacing: 6
+                    Label:
+                        id: mean_card
+                        text: ""
+                        markup: True
+                        halign: "center"
+                        valign: "middle"
+                        text_size: self.size
+                    Label:
+                        id: safe_card
+                        text: ""
+                        markup: True
+                        halign: "center"
+                        valign: "middle"
+                        text_size: self.size
+                    Label:
+                        id: entries_card
+                        text: ""
+                        markup: True
+                        halign: "center"
+                        valign: "middle"
+                        text_size: self.size
+                    Label:
+                        id: items_card
+                        text: ""
+                        markup: True
+                        halign: "center"
+                        valign: "middle"
+                        text_size: self.size
                 Label:
                     id: mean_label
                     text: ""
@@ -600,15 +592,25 @@ ScreenManager:
                 Label:
                     id: limiter_label
                     text: ""
+                    markup: True
+                    halign: "center"
                     font_size: 25
                     bold: True
                     size_hint_y: None
                     height: self.texture_size[1]
                     text_size: self.width, None
                 Label:
+                    id: recurring_label
+                    text: ""
+                    markup: True
+                    font_size: 22
+                    halign: "left"
+                    size_hint_y: None
+                    height: self.texture_size[1]
+                    text_size: self.width, None
+                Label:
                     text: "Where did money go? This month"
-                    font_size: "24sp"
-                bold: True
+                    font_size: 24
                     bold: True
                     size_hint_y: None
                     height: 26
@@ -620,6 +622,7 @@ ScreenManager:
                 Label:
                     id: pie_legend
                     text: ""
+                    markup: True
                     font_size: 21
                     size_hint_y: None
                     height: self.texture_size[1]
@@ -670,6 +673,7 @@ class TransactionTracker(App):
     note_date = today_str()
     editing_live_id = None
     editing_note_id = None
+    note_priority = 3
     def add_dollar_background(self, root):
         try:
             from kivy.graphics import Color, Rectangle
@@ -708,7 +712,7 @@ class TransactionTracker(App):
         popup.open()
     def add_tab_bars(self, root):
         # Flyer-style bottom tabs on every screen: Home | Live Entry | Notes | Analytics | More
-        tabs = [("⌂\nHome", "dashboard"), ("+\nLive Entry", "live"), ("▤\nNotes", "quicknotes"), ("▥\nAnalytics", "analytics"), ("...\nMore", "more")]
+        tabs = [("Home", "dashboard"), ("+ Live Entry", "live"), ("Notes", "quicknotes"), ("Analytics", "analytics"), ("... More", "more")]
         active_for = {"dashboard": "dashboard", "addlive": "live", "quicknotes": "quicknotes", "addnote": "quicknotes", "analytics": "analytics"}
         for scr in list(root.screens):
             if not scr.children:
@@ -717,7 +721,7 @@ class TransactionTracker(App):
             scr.remove_widget(inner)
             outer = BoxLayout(orientation="vertical")
             outer.add_widget(inner)
-            bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=76, spacing=2, padding=4)
+            bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=68, spacing=2, padding=4)
             # white bar like flyer phone
             try:
                 from kivy.graphics import Color, Rectangle
@@ -729,7 +733,7 @@ class TransactionTracker(App):
                 pass
             for label, name in tabs:
                 is_active = active_for.get(scr.name) == name
-                btn = Button(text=label, font_size=17, bold=True, halign="center", valign="middle",
+                btn = Button(text=label, font_size=18, halign="center", valign="middle",
                              background_normal="", background_down="",
                              background_color=(0.92, 0.95, 1, 1) if is_active else (1, 1, 1, 1),
                              color=(0.05, 0.35, 0.95, 1) if is_active else (0.15, 0.15, 0.20, 1))
@@ -803,6 +807,10 @@ class TransactionTracker(App):
                 self.cursor.execute("ALTER TABLE quick_notes ADD COLUMN date TEXT")
             if "note" not in qcols:
                 self.cursor.execute("ALTER TABLE quick_notes ADD COLUMN note TEXT")
+            if "priority" not in qcols:
+                self.cursor.execute("ALTER TABLE quick_notes ADD COLUMN priority INTEGER DEFAULT 3")
+            if "location" not in qcols:
+                self.cursor.execute("ALTER TABLE quick_notes ADD COLUMN location TEXT")
             self.conn.commit()
         except Exception:
             pass
@@ -954,45 +962,77 @@ class TransactionTracker(App):
         else:
             self.collapsed_dates.add(dstr)
         self.load_live()
+
+    def set_priority(self, p):
+        self.note_priority = int(p)
+        try:
+            scr = self.root.get_screen("addnote")
+            for i in range(1, 6):
+                b = scr.ids["p" + str(i)]
+                b.background_color = (0.05, 0.72, 0.32, 1) if i == self.note_priority else (0.72, 0.53, 0.12, 1)
+        except Exception:
+            pass
+    def month_summary(self):
+        now = date.today(); ym = now.strftime("%Y-%m")
+        days = calendar.monthrange(now.year, now.month)[1]
+        self.cursor.execute("SELECT amount, category, date, refund_check, item_name FROM transactions WHERE substr(date,1,7)=?", (ym,))
+        rows = self.cursor.fetchall()
+        total = sum(float(r[0] or 0) for r in rows); count = len(rows)
+        budget = self.get_budget(); left = budget - total
+        mean_day = total / now.day if now.day else 0
+        safe_day = budget / days if budget else 0
+        items = {}
+        for amt, cat, dstr, ref, item in rows:
+            key = str(item or "Untitled").strip().lower()
+            if key not in items: items[key] = {"name": str(item or "Untitled").strip(), "dates": set(), "count": 0}
+            items[key]["dates"].add(str(dstr)); items[key]["count"] += 1
+        recurring = []
+        for v in items.values():
+            ds = sorted(v["dates"])
+            if len(ds) >= 2:
+                try:
+                    d0 = datetime.strptime(ds[0], "%Y-%m-%d").date(); d1 = datetime.strptime(ds[-1], "%Y-%m-%d").date()
+                    gap = (d1 - d0).days / max(1, len(ds) - 1)
+                except Exception:
+                    gap = 99
+                tag = "Daily" if gap <= 1.5 else ("Alternate days" if gap <= 2.5 else "Often")
+                recurring.append((len(ds), v["name"], tag))
+        recurring.sort(reverse=True)
+        try:
+            self.cursor.execute("SELECT priority FROM quick_notes")
+            pri = [int(r[0] or 3) for r in self.cursor.fetchall()]
+        except Exception:
+            pri = []
+        low = sum(1 for p in pri if p >= 4)
+        return {"rows": rows, "total": total, "count": count, "budget": budget, "left": left,
+                "mean_day": mean_day, "safe_day": safe_day, "different": len(items),
+                "recurring": recurring[:3], "low": low, "days": days, "day": now.day}
+    def update_home_boxes(self):
+        try:
+            d = self.root.get_screen("dashboard"); m = self.month_summary()
+            try:
+                self.cursor.execute("SELECT item_name, location, priority FROM quick_notes ORDER BY COALESCE(priority,3) ASC, date ASC, id ASC LIMIT 1")
+                top = self.cursor.fetchone()
+            except Exception:
+                top = None
+            if top:
+                d.ids.priority_box.text = "[size=19][b]TOP PRIORITY[/b][/size]\n\n[size=40][b]P" + str(int(top[2] or 3)) + " " + str(top[0] or "Note") + "[/b][/size]\n\n[size=22]Visit first:\n[b]" + str(top[1] or "Store not set") + "[/b][/size]\n\n[size=22][b]+ Live Entry[/b][/size]"
+            else:
+                d.ids.priority_box.text = "[size=19][b]TOP PRIORITY[/b][/size]\n\n[size=34][b]No reminder[/b][/size]\n\n[size=22]Add a Quick Note\nP1 = visit first[/size]\n\n[size=22][b]+ Live Entry[/b][/size]"
+            rec = ", ".join([n + " " + t.lower() for c, n, t in m["recurring"][:2]]) or "Not enough data yet"
+            d.ids.analytics_box.text = ("[size=19][b]ANALYTICS[/b][/size]\n[size=20]Balance left[/size]\n[size=40][b]$" + format(m["left"], ",.0f") + "[/b][/size]\n"
+                "[size=20]Mean/day  [b]$" + format(m["mean_day"], ",.2f") + "[/b]   Safe/day  [b]$" + format(m["safe_day"], ",.2f") + "[/b][/size]\n"
+                "[size=20]" + str(m["count"]) + " entries  |  " + str(m["different"]) + " different items[/size]\n"
+                "[size=19]Recurring: " + rec + "[/size]\n"
+                "[size=19]Expected less buy next 3 days:\n" + str(m["low"]) + " low priority notes[/size]")
+        except Exception:
+            pass
     def load_live(self):
         box = self.root.get_screen("dashboard").ids.transaction_list
         box.clear_widgets()
         self.cursor.execute("SELECT id, amount, category, note, date, item_name, refund_check, location, quantity, unit_price FROM transactions ORDER BY date DESC, id DESC")
         rows = self.cursor.fetchall()
-        total = sum(r[1] for r in rows)
-        self.root.get_screen("dashboard").ids.monthly_expense.text = "Total Spent (Live):\n[b][size=40]$" + format(total, ",.2f") + "[/size][/b]  | " + str(len(rows)) + " entries   [color=22dd77]● LIVE[/color]"
-        try:
-            scr=self.root.get_screen("dashboard")
-            # Biggest buy on Live Entry card
-            if rows:
-                big=max(rows,key=lambda r:r[1])
-                scr.ids.live_card.text="[size=19]+ LIVE ENTRY[/size]\n\nBiggest buy:\n[b][size=34]"+str(big[5] or "Item")+"[/size][/b]\n[b][size=36]$"+format(big[1],",.2f")+"[/size][/b]\n\n[size=17]Tap to add entry[/size]"
-            else:
-                scr.ids.live_card.text="[size=19]+ LIVE ENTRY[/size]\n\n[b][size=30]No buys yet[/size][/b]\n\n[size=17]Tap to add entry[/size]"
-            # Analytics card: mean/day, safe/day, balance left
-            budget=self.get_budget(); now=date.today(); ym=now.strftime("%Y-%m")
-            mtotal=sum(r[1] for r in rows if str(r[4])[:7]==ym)
-            days_in_month=calendar.monthrange(now.year,now.month)[1]
-            mean_day=mtotal/now.day if now.day else 0
-            days_left=max(1,days_in_month-now.day+1)
-            if budget:
-                left=budget-mtotal; safe=left/days_left
-                scr.ids.analytics_card.text="[size=19]ANALYTICS[/size]\n\nMean/day\n[b][size=30]$"+format(mean_day,",.2f")+"[/size][/b]\nSafe/day\n[b][size=30]$"+format(safe,",.2f")+"[/size][/b]\nBalance left\n[b][size=30]$"+format(left,",.2f")+"[/size][/b]"
-            else:
-                scr.ids.analytics_card.text="[size=19]ANALYTICS[/size]\n\nMean/day\n[b][size=30]$"+format(mean_day,",.2f")+"[/size][/b]\n\n[size=17]Set budget for\nsafe/day + balance[/size]"
-            # Refund card: total marked for refund/discount check
-            ref_rows=[r for r in rows if r[6]]
-            ref_total=sum(r[1] for r in ref_rows)
-            scr.ids.refund_card.text="[b]Refund / Settlement Check[/b]  >\n[size=18]Total to check: $"+format(ref_total,",.2f")+" ("+str(len(ref_rows))+")[/size]"
-            # Notes card: remind first pending note item
-            try:
-                self.cursor.execute("SELECT item_name FROM quick_notes WHERE done=0 ORDER BY id ASC LIMIT 1")
-                nr=self.cursor.fetchone()
-                scr.ids.notes_card.text=("[b]Quick Notes[/b]  >\n[size=18]Reminder: "+str(nr[0])+"[/size]") if nr else "[b]Quick Notes[/b]  >\n[size=18]No reminders[/size]"
-            except Exception:
-                pass
-        except Exception as e:
-            print("card update",e)
+        self.update_home_boxes()
         if not rows:
             box.add_widget(Label(text="No live entries yet. Tap + Live Entry.", font_size=22, size_hint_y=None, height=44))
             return
@@ -1045,7 +1085,8 @@ class TransactionTracker(App):
     def open_add_note(self):
         self.editing_note_id = None
         s = self.root.get_screen("addnote")
-        s.ids.note_item.text = ""; s.ids.note_amount.text = ""; s.ids.note_category.text = "Food"
+        s.ids.note_item.text = ""; s.ids.note_amount.text = ""; s.ids.note_category.text = "Food"; s.ids.note_location.text = ""
+        self.set_priority(3)
         self.note_date = today_str()
         s.ids.note_date_btn.text = "Date: " + self.note_date + " - tap to change"
         s.ids.note_text.text = ""
@@ -1056,6 +1097,7 @@ class TransactionTracker(App):
         amt_txt = s.ids.note_amount.text.strip()
         category = s.ids.note_category.text.strip() or "Other"
         note = s.ids.note_text.text.strip()
+        loc = s.ids.note_location.text.strip()
         if not item and not note:
             self.show_message("Need something", "Type what to buy, or a reminder.")
             return
@@ -1063,18 +1105,18 @@ class TransactionTracker(App):
         try: amt = float(amt_txt) if amt_txt else 0.0
         except Exception: amt = 0.0
         if self.editing_note_id:
-            self.cursor.execute("UPDATE quick_notes SET item_name=?, expected_amount=?, category=?, date=?, note=? WHERE id=?", (item, amt, category, self.note_date, note, self.editing_note_id))
+            self.cursor.execute("UPDATE quick_notes SET item_name=?, expected_amount=?, category=?, date=?, note=?, priority=?, location=? WHERE id=?", (item, amt, category, self.note_date, note, self.note_priority, loc, self.editing_note_id))
         else:
-            self.cursor.execute("INSERT INTO quick_notes (item_name, expected_amount, category, date, note) VALUES (?, ?, ?, ?, ?)", (item, amt, category, self.note_date, note))
+            self.cursor.execute("INSERT INTO quick_notes (item_name, expected_amount, category, date, note, priority, location) VALUES (?, ?, ?, ?, ?, ?, ?)", (item, amt, category, self.note_date, note, self.note_priority, loc))
         self.conn.commit()
         self.editing_note_id = None
-        self.show_message("Note saved", "Quick Note saved. It is NOT counted in spending.")
+        self.show_message("Note saved", "Quick Note saved as P" + str(self.note_priority) + ".")
         self.load_notes()
     def edit_note(self, row_id):
-        self.cursor.execute("SELECT item_name, expected_amount, category, date, note FROM quick_notes WHERE id=?", (row_id,))
+        self.cursor.execute("SELECT item_name, expected_amount, category, date, note, priority, location FROM quick_notes WHERE id=?", (row_id,))
         r = self.cursor.fetchone()
         if not r: return
-        item, amt, cat, dstr, note = r
+        item, amt, cat, dstr, note, pri, loc = r
         self.editing_note_id = row_id
         self.note_date = dstr or today_str()
         s = self.root.get_screen("addnote")
@@ -1083,16 +1125,18 @@ class TransactionTracker(App):
         s.ids.note_category.text = cat or "Other"
         s.ids.note_date_btn.text = "Date: " + self.note_date + " - tap to change"
         s.ids.note_text.text = note or ""
+        s.ids.note_location.text = loc or ""
+        self.set_priority(int(pri or 3))
         self.root.current = "addnote"
     def delete_note(self, row_id):
         self.cursor.execute("DELETE FROM quick_notes WHERE id=?", (row_id,))
         self.conn.commit()
         self.load_notes()
     def complete_note_to_live(self, row_id):
-        self.cursor.execute("SELECT item_name, expected_amount, category, date, note FROM quick_notes WHERE id=?", (row_id,))
+        self.cursor.execute("SELECT item_name, expected_amount, category, date, note, priority, location FROM quick_notes WHERE id=?", (row_id,))
         r = self.cursor.fetchone()
         if not r: return
-        item, amt, cat, dstr, note = r
+        item, amt, cat, dstr, note, pri, loc = r
         self.cursor.execute("DELETE FROM quick_notes WHERE id=?", (row_id,))
         self.conn.commit()
         self.editing_live_id = None
@@ -1103,6 +1147,7 @@ class TransactionTracker(App):
         s.ids.category.text = cat or "Other"
         s.ids.date_btn.text = "Date: " + self.live_date + " - tap to change"
         s.ids.refund_check.active = False
+        s.ids.location_input.text = loc or ""
         s.ids.note.text = note or ""
         self.load_notes()
         self.show_message("Bought it?", "Note moved to Live. Check amount and tap Save Live Entry.")
@@ -1110,14 +1155,14 @@ class TransactionTracker(App):
     def load_notes(self):
         box = self.root.get_screen("quicknotes").ids.notes_list
         box.clear_widgets()
-        self.cursor.execute("SELECT id, item_name, expected_amount, category, date, note, done FROM quick_notes ORDER BY date ASC, id DESC")
+        self.cursor.execute("SELECT id, item_name, expected_amount, category, date, note, done, priority, location FROM quick_notes ORDER BY COALESCE(priority,3) ASC, date ASC, id DESC")
         rows = self.cursor.fetchall()
         self.root.get_screen("quicknotes").ids.notes_count.text = str(len(rows)) + " notes - tap Bought it when you buy it"
         if not rows:
             box.add_widget(Label(text="No quick notes. Tap + New Quick Note before going to market.", font_size=22, size_hint_y=None, height=44))
             return
         cur = None
-        for row_id, item, amt, cat, dstr, note, done in rows:
+        for row_id, item, amt, cat, dstr, note, done, pri, loc in rows:
             if dstr != cur:
                 cur = dstr
                 h = Label(text=pretty_date(dstr), font_size=24, bold=True, halign="left", valign="middle", size_hint_y=None, height=32)
@@ -1125,7 +1170,7 @@ class TransactionTracker(App):
                 box.add_widget(h)
             amt_txt = "  ~ $" + format(amt, ",.0f") if amt else ""
             row_box = BoxLayout(orientation="vertical", size_hint_y=None, height=82, spacing=2)
-            main_txt = str(item or "Note") + "  |  " + str(cat or "Other") + amt_txt
+            main_txt = "P" + str(int(pri or 3)) + " " + str(item or "Note") + (" @ " + str(loc) if loc else "") + "  |  " + str(cat or "Other") + amt_txt
             lbl = Label(text=main_txt, font_size=22, halign="left", valign="middle", size_hint_y=None, height=28)
             lbl.text_size = (self.root.width-30, None)
             row_box.add_widget(lbl)
@@ -1373,8 +1418,7 @@ class TransactionTracker(App):
         budget=self.get_budget()
         if budget and not a.ids.budget_input.text: a.ids.budget_input.text=str(int(budget)) if budget==int(budget) else str(budget)
         now=date.today(); ym=now.strftime("%Y-%m"); days_in_month=calendar.monthrange(now.year,now.month)[1]; day=now.day
-        self.cursor.execute("SELECT amount,category,date,refund_check FROM transactions WHERE substr(date,1,7)=?",(ym,))
-        rows=self.cursor.fetchall()
+        m=self.month_summary(); rows=m["rows"]
         total=sum(float(r[0] or 0) for r in rows); count=len(rows)
         mean_entry=total/count if count else 0
         mean_day=total/day if day else 0
@@ -1383,16 +1427,27 @@ class TransactionTracker(App):
         if budget>0:
             left=budget-total; pct=total/budget*100; expected=budget*day/days_in_month
             a.ids.budget_label.text=f"This month: ${total:,.2f} of ${budget:,.2f}  ({pct:.0f}%)\nLeft: ${left:,.2f}   |   Should be near: ${expected:,.2f} by today"
-            if total>budget: status,score=f"🔴 LIMIT EXCEEDED by ${total-budget:,.2f}",55
-            elif projected>budget: status,score=f"🟠 OVER PACE: at this mean you will hit ${projected:,.2f}",72
-            elif total>expected*1.10: status,score="🟡 Slightly above mean pace",85
-            else: status,score="🟢 IN LINE with budget / mean pace",100
+            if total>budget: status,score=f"[color=ff4444]\u25cf[/color] LIMIT EXCEEDED by ${total-budget:,.2f}",55
+            elif projected>budget: status,score=f"[color=ff9933]\u25cf[/color] OVER PACE: at this mean you will hit ${projected:,.2f}",72
+            elif total>expected*1.10: status,score="[color=ffdd33]\u25cf[/color] Slightly above mean pace",85
+            else: status,score="[color=33ff66]\u25cf[/color] IN LINE with budget / mean pace",100
             a.ids.limiter_label.text=status
         else:
             a.ids.budget_label.text=f"This month: ${total:,.2f}\nSet a monthly budget above, then Save Budget."
-            a.ids.limiter_label.text="⚪ No limiter yet - set budget first"; score=100
+            a.ids.limiter_label.text="[color=cccccc]\u25cf[/color] No limiter yet - set budget first"; score=100
         a.ids.mean_label.text=f"Mean expense: ${mean_entry:,.2f} per entry ({count} entries)\nMean per day: ${mean_day:,.2f}  |  Projected month: ${projected:,.2f}\nSafe mean per day: ${budget/days_in_month:,.2f}" if budget else f"Mean expense: ${mean_entry:,.2f} per entry ({count} entries)\nMean per day: ${mean_day:,.2f}  |  Projected month: ${projected:,.2f}"
         a.ids.score_label.text=f"Health Score: {score}/100"
+        a.ids.balance_label.text="[size=20]Balance Left[/size]\n[size=48][b]$" + format(m["left"], ",.2f") + "[/b][/size]"
+        a.ids.mean_card.text="[size=18]Mean / day[/size]\n[size=27][b]$" + format(mean_day, ",.2f") + "[/b][/size]"
+        a.ids.safe_card.text="[size=18]Safe / day[/size]\n[size=27][b]$" + format(m["safe_day"], ",.2f") + "[/b][/size]"
+        a.ids.entries_card.text="[size=18]Entries[/size]\n[size=30][b]" + str(count) + "[/b][/size]"
+        a.ids.items_card.text="[size=18]Different Items[/size]\n[size=30][b]" + str(m["different"]) + "[/b][/size]"
+        rec_lines = ["[b]Recurring Behaviour[/b]"]
+        for c, n, t in m["recurring"]:
+            rec_lines.append(n + " - " + t)
+        if not m["recurring"]: rec_lines.append("Buy same item on 2+ days to see pattern")
+        rec_lines.append("Expected less buy next few days: " + str(m["low"]) + " notes are Priority 4-5, can wait.")
+        a.ids.recurring_label.text = "\n".join(rec_lines)
         # Pie by category, this month
         from collections import defaultdict
         by=defaultdict(float)
@@ -1400,9 +1455,10 @@ class TransactionTracker(App):
         colors=[(0.20,0.55,0.95),(0.95,0.45,0.20),(0.25,0.80,0.45),(0.90,0.75,0.20),(0.70,0.35,0.90),(0.20,0.80,0.85),(0.95,0.35,0.55),(0.60,0.60,0.60),(0.45,0.30,0.20)]
         data=[(k,v,colors[i%len(colors)]) for i,(k,v) in enumerate(sorted(by.items(),key=lambda x:-x[1])) if v>0]
         a.ids.pie_box.clear_widgets(); pie=PieChart(size_hint=(1,1)); pie.set_data(data); a.ids.pie_box.add_widget(pie)
-        a.ids.pie_legend.text="\n".join([f"■ {k}: ${v:,.2f} ({v/total*100:.1f}%)" if total else f"■ {k}: ${v:,.2f}" for k,v,c in data]) or "No spending this month yet."
+        def hexcol(c): return "%02x%02x%02x" % (int(c[0]*255), int(c[1]*255), int(c[2]*255))
+        a.ids.pie_legend.text="\n".join([("[color=" + hexcol(c) + "]\u25cf[/color] " + str(k).replace("[","(").replace("]",")") + ": $" + format(v, ",.2f") + (" (" + format(v/total*100, ".1f") + "%)" if total else "")) for k,v,c in data]) or "No spending this month yet."
         refund=sum(1 for r in rows if r[3])
-        a.ids.insights_label.text=f"- Biggest: {max(by,key=by.get) if by else '-'}\n- Entries kept for refund check: {refund}\n- Quick Notes are not counted"
+        a.ids.insights_label.text=f"- Biggest: {max(by,key=by.get) if by else '-'}\n- Entries kept for refund check: {refund}"
 
 if __name__ == "__main__":
     TransactionTracker().run()
